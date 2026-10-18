@@ -138,7 +138,7 @@ We organize testing into four layers, each executed at the lowest applicable lev
 \node[layer, fill=orange!18, above=3pt of l2] (l3) {
     \textbf{Layer 3: Zombienet End-to-End}\\
     {\footnotesize Live Rococo-local relay chain; Para~A and Para~B connected via HRMP;
-     7 automated \texttt{@polkadot/api} benchmark scripts producing JSON output.
+     automated \texttt{@polkadot/api} benchmark scripts producing JSON output.
      Primary evidence source for KPIs 1--8.
      \emph{Does not cover:} real-network latency or multi-collator topologies.}
 };
@@ -156,7 +156,7 @@ We organize testing into four layers, each executed at the lowest applicable lev
 
 \section{Performance Testing Framework}\label{sec:perf-framework}
 
-Seven automated scripts in \texttt{scripts/perf/} cover various aspects of system behavior and each produce machine-readable JSON output. Table~\ref{tab:benchmarks} summarizes the benchmark categories.
+Automated scripts in \texttt{scripts/} and \texttt{scripts/perf/} cover various aspects of system behavior, and each produces machine-readable output. Table~\ref{tab:benchmarks} summarizes the benchmark categories.
 
 \begin{longtable}{@{}L{0.17\linewidth} L{0.29\linewidth} L{0.48\linewidth}@{}}
 \caption{Benchmark Scripts}\label{tab:benchmarks}\\
@@ -178,13 +178,15 @@ Seven automated scripts in \texttt{scripts/perf/} cover various aspects of syste
 \bottomrule
 \endlastfoot
 
-Throughput & \texttt{local-throughput.mjs} & TPS across 11 extrinsic types at batch sizes 1, 10, 20, 50, 100 \\
+Throughput & \texttt{open-loop-}\allowbreak\texttt{throughput.mjs} & Finalized transactions per second, inclusion latency and block utilization at offered rates of 10--240~tx/s \\
 \addlinespace
-Stress & \texttt{stress-test.mjs} & Sustained TPS from 200 concurrent accounts over 180 seconds \\
+Weights & \texttt{run-benchmarks.sh} (FRAME) & Execution time, reads, writes and proof size of every dispatchable; holder scale to 2,000 \\
 \addlinespace
-XCM latency & \texttt{xcm-latency.mjs} & Block delta between send (Para~B) and event arrival (Para~A) \\
+Fees & \texttt{fee-report.mjs} & Fees paid at zero and ten royalty splits; declared share of a block \\
 \addlinespace
-Block weight & \texttt{block-utilization.mjs} & Percentage of \texttt{ref\_time} and \texttt{proof\_size} consumed at batch sizes 50--300 \\
+XCM client & \texttt{xcm-client-}\allowbreak\texttt{latency.mjs} & CCRMS blocks to delivery and round trip through \texttt{pallet-rights-client}; fee kept; refunds on failure \\
+\addlinespace
+Verifier & \texttt{verify-rights-e2e.mjs} & Ownership proven on Para~B through recorded relay-chain roots \\
 \addlinespace
 Storage & \texttt{storage-growth.mjs} & SCALE-encoded byte size per content item, subscriber, and view pack \\
 \addlinespace
@@ -193,6 +195,8 @@ Resource monitoring & \texttt{resource-monitor.mjs} & CPU, memory, and disk usag
 Reliability & \texttt{reliability-test.mjs} & Net chain growth, recovery time after the collator is killed (SIGKILL; SIGTERM for comparison), state persistence \\
 \addlinespace
 Comparative & \texttt{centralized-drm-}\allowbreak\texttt{benchmark/} & Same six operations on Express.js + SQL.js under identical conditions \\
+\addlinespace
+Earlier (Appendix~\ref{app:earlier-measurements}) & \texttt{local-throughput}, \texttt{stress-test}, \texttt{xcm-latency}, \texttt{block-utilization} & Closed-loop batch, stress, first XCM and block-weight measurements (March--September 2026) \\
 \end{longtable}
 
 A separate Monte Carlo simulation (\texttt{monte-carlo-revenue.mjs}) models 1,000 creators over 10,000 iterations across four platform configurations (centralized 30--45\% fees, Web3 marketplace 0--2.5\%, CCRMS 1--5\%, and an illustrative bridge-based configuration with an assumed 8--15\%, reported only in Appendix~\ref{app:monte-carlo}), incorporating algorithmic discovery and monthly churn. This simulation provides the primary evidence for research question SQ5. We document the methodology in \texttt{scripts/perf/results/monte-carlo-findings.md}.
@@ -223,15 +227,15 @@ We designed eight test scenarios to cover the full range of evaluation activitie
 \bottomrule
 \endlastfoot
 
-1 & Throughput and latency & Submit concurrent batches (1, 10, 20, 50, 100) for each of the 11 local extrinsics; measure submission-to-inclusion time. & $\sim$6~s inclusion latency \\
+1 & Throughput and latency & Offer \texttt{check\_access} and \texttt{purchase\_views} open-loop at 10--240~tx/s for 60~s per rate; count transactions in finalized blocks and measure inclusion latency. & $>$10~TPS (KPI~1); $\sim$6~s inclusion latency \\
 \addlinespace
-2 & Block weight saturation & Submit progressively larger \texttt{register\_content} batches (50--300); query \texttt{system.blockWeight} at inclusion. & Block weight $<$75\% of budget at max batch \\
+2 & Block weight saturation & Record the normal-class \texttt{ref\_time} and proof size of every block in the open-loop runs; compare full blocks with the capacity predicted from benchmarked weights. & Block weight $<$75\% of budget below saturation \\
 \addlinespace
 3 & Storage growth & Register content, subscribers, and view packs in incremental quantities; measure SCALE-encoded byte size per map. & $<$500 bytes per content item; linear growth \\
 \addlinespace
-4 & XCM latency & Send \texttt{xcm\_subscribe}, \texttt{xcm\_purchase\_views}, \texttt{xcm\_purchase\_ownership} from Para~B to Para~A via the canonical \texttt{WithdrawAsset} $\to$ \texttt{BuyExecution} $\to$ \texttt{Transact} sequence; measure block delta. & $<$10 parachain blocks per operation \\
+4 & XCM latency & A signed user on Para~B requests \texttt{xcm\_subscribe}, \texttt{xcm\_purchase\_views} and \texttt{xcm\_purchase\_ownership} through \texttt{pallet-rights-client} (ten each, plus three failure runs); measure CCRMS blocks to delivery and the round trip back to Para~B. & $<$10 parachain blocks per operation \\
 \addlinespace
-5 & Stress test & 200 funded accounts continuously submit \texttt{register\_content} for 180 seconds. & $>$10~TPS sustained (KPI~1) \\
+5 & Weights and fees & Benchmark every dispatchable of the three pallets (50 steps, 20 repeats); record the fees paid at zero and ten royalty splits. & Charged weight covers measured cost; fees reported \\
 \addlinespace
 6 & Security audit & Static analysis (\texttt{cargo clippy}, \texttt{cargo audit}), manual review of all 17 extrinsics, targeted unit tests for authorization gaps and edge cases. & No Critical/High findings unremediated at submission (KPI~9) \\
 \addlinespace
@@ -266,7 +270,7 @@ Our evaluation uses 11 key performance indicators (KPIs) across four domains: te
 \bottomrule
 \endlastfoot
 
-1 & \textbf{Throughput (TPS)} & Successful transactions per second under sustained load & $>$10 TPS & Stress test \\
+1 & \textbf{Throughput (TPS)} & Successful transactions per second under sustained load & $>$10 TPS & Open-loop throughput test \\
 \addlinespace
 2 & \textbf{Inclusion latency} & Time from submission to block inclusion & $<$12 seconds (2 blocks) & Throughput test \\
 \addlinespace
@@ -289,7 +293,7 @@ Our evaluation uses 11 key performance indicators (KPIs) across four domains: te
 11 & \textbf{Decentralization ratio} & Performance cost vs centralized baseline & Documented & Comparative analysis \\
 \end{longtable}
 
-The target value and measurement source for each KPI are defined in Table~\ref{tab:kpi-defs}. Measured values and outcomes for all 11 KPIs are reported in Chapter~\ref{chap:results} (Table~\ref{tab:kpi-results}). The security audit and a subsequent code review produced eleven findings (Table~\ref{tab:security-findings}, Appendix~\ref{app:security}): five vulnerabilities remediated (B, E, I, J, K), three accepted design properties (A, C, D), and three reliability observations from the kill-restart test (F, G, H). Chapter~\ref{chap:results} presents the full KPI outcomes and discusses each in relation to the research questions; Chapter~\ref{chap:discussion} interprets the findings.
+The target value and measurement source for each KPI are defined in Table~\ref{tab:kpi-defs}. Measured values and outcomes for all 11 KPIs are reported in Chapter~\ref{chap:results} (Table~\ref{tab:kpi-results}). The security audit and later code reviews produced thirteen findings (Table~\ref{tab:security-findings}, Appendix~\ref{app:security}): seven remediated (B, E, I, J, K, L, M), three accepted design properties (A, C, D), and three reliability observations from the kill-restart test (F, G, H). Chapter~\ref{chap:results} presents the full KPI outcomes and discusses each in relation to the research questions; Chapter~\ref{chap:discussion} interprets the findings.
 
 \section{Testing Infrastructure}\label{sec:test-infra-ch6}
 
@@ -322,6 +326,10 @@ AssetHub & Parachain 1000 (Snowbridge tests only) \\
 Ethereum & Geth v1.17.1 + Lodestar v1.35.0 (Snowbridge tests only) \\
 Zombienet provider & Native \\
 Block time & $\sim$6 seconds (parachain) \\
+\addlinespace
+Relay session & 60 seconds (10 slots; test configuration) \\
+\addlinespace
+Transaction pool & Single-state pool on the CCRMS collator for the October measurements (\texttt{collator-single-state.sh}) \\
 Node binary & \texttt{parachain-template-node} (release build) \\
 Polkadot SDK version & \texttt{polkadot-sdk} master, commit \texttt{a20ac9bd} (10 February 2026), for the parachain runtime and node and for the relay chain (\texttt{polkadot} 1.21.1) \\
 Zombienet & v1.3.138 (local build, commit \texttt{bc7877e}) \\
@@ -333,16 +341,16 @@ The single-machine topology simplifies setup and eliminates reliance on external
 
 \section{Validity and Limitations}\label{sec:validity}
 
-\textbf{Internal validity.} We kept the test environment constant across runs, applied the same methodology to CCRMS and the centralized baseline, and ran the deterministic unit-test suite on every commit. The XCM latency benchmark was run ten times per operation and is reported as medians; the throughput, block-utilization, storage-growth and stress benchmarks were each run once, so their figures carry no measure of run-to-run variation.
+\textbf{Internal validity.} We kept the test environment constant across runs and ran the deterministic unit-test suite on every commit. The cross-chain client measurement ran ten times per operation and is reported as medians; the open-loop sweep ran once for reads and twice for payments, and storage growth once, so those figures carry little or no measure of run-to-run variation.
 
-Not every benchmark was re-run after every fix. The throughput, storage-growth and stress measurements (31 March--1 April 2026) predate the remediation of Findings~B and~E (2 April) and of Findings~I, J and~K (September 2026), and the XCM latency re-run (24 September) predates commit \texttt{a20ad8c}. The fixes add checks and change collection settings but do not change the per-item storage layout (Table~\ref{tab:storage-costs}); we expect their effect on the reported figures to be small but did not re-measure it. We redesigned and re-ran the reliability test on 28 September 2026 using the final pallet code (commit \texttt{d88ec4e}); it is the only measurement taken after all fixes.
+Not every benchmark was re-run after every fix. Throughput, latency, block utilization, fees and FRAME benchmarks were measured on the final code (15--17 October 2026); the measurements they replaced are in Appendix~\ref{app:earlier-measurements}. The storage-growth measurement (31 March--1 April 2026) predates the remediation of Findings~B and~E (2 April) and of Findings~I, J and~K (September 2026). The fixes add checks and change collection settings but do not change the per-item storage layout (Table~\ref{tab:storage-costs}); we expect their effect on the reported figures to be small but did not re-measure it. The reliability test (28 September 2026, commit \texttt{d88ec4e}) predates the October code; we did not re-run it.
 
-\textbf{External validity.} This is the dimension in which our evaluation is most limited. Four constraints apply: (1) we measure in a local Zombienet environment with two relay-chain validators and no real network latency, so the figures serve as upper bounds within the test environment rather than predictive metrics for production; (2) the Snowbridge integration uses a local Ethereum stack rather than a public testnet, avoiding variability in block times, MEV, contention, and beacon chain reorganizations; (3) the figures come from a local testnet with one core per parachain; elastic scaling, which could increase throughput, was not tested; (4) our scale is modest, comprising up to 200 concurrent accounts and a few hundred content items, and empirical verification of linear storage growth at production scale has not yet been conducted.
+\textbf{External validity.} This is the dimension in which our evaluation is most limited. Four constraints apply: (1) we measure in a local Zombienet environment with two relay-chain validators and no real network latency, so the figures serve as upper bounds within the test environment rather than predictive metrics for production; (2) the Snowbridge integration uses a local Ethereum stack rather than a public testnet, avoiding variability in block times, MEV, contention, and beacon chain reorganizations; (3) the figures come from a local testnet with one core per parachain; elastic scaling, which could increase throughput, was not tested; (4) our scale is modest, with at most 1,440 sending accounts per rate, 2,000 holders per content item in benchmarks and a few hundred content items, and empirical verification of linear storage growth at production scale has not yet been conducted.
 
-\textbf{Construct validity.} The figure of 26.2 TPS is the inclusion rate our closed-loop client could sustain, a lower bound on capacity rather than a capacity measurement (Section~\ref{subsec:stress-test}), and it is insufficient to assess user-perceived performance, which also depends on wallet user experience, mempool latency, and RPC responsiveness. The 90\% net chain growth describes a single collator on one machine and says nothing about availability with several collators. The Monte Carlo simulation evaluates expected revenue using a probabilistic model; the input parameter sources and assumptions are documented in Appendix~\ref{app:monte-carlo}.
+\textbf{Construct validity.} Throughput was measured with an open-loop client up to saturation on one machine; it is the capacity of this test network, not of a production parachain (Section~\ref{subsec:throughput}), and it is insufficient to assess user-perceived performance, which also depends on wallet user experience, mempool latency, and RPC responsiveness. The 90\% net chain growth describes a single collator on one machine and says nothing about availability with several collators. The Monte Carlo simulation evaluates expected revenue using a probabilistic model; the input parameter sources and assumptions are documented in Appendix~\ref{app:monte-carlo}.
 
 \textbf{Threats to validity.} (a)~\textbf{Selection bias:} the eight test scenarios may not capture production conditions such as high subscriber concurrency on a single content item, large multi-collator topologies, or extended multi-month uptime. (b)~\textbf{Measurement instrument bias:} any bug in \texttt{@polkadot/api} or \texttt{system.blockWeight} would propagate into our results; although the library is widely used, it is not bug-free. (c)~\textbf{Confirmation bias:} the author was responsible for designing, implementing, and evaluating the system; this risk is mitigated by using externally referenced KPI targets and by disclosing all scripts and raw results. (d)~\textbf{Single-author validation:} no external code review, third-party security audit, or benchmark validation has been conducted; we recognize this as a significant limitation and intend to address it in future work (Appendix~\ref{app:future-work}, E.1).
 
 \section{Summary}\label{sec:chapter-6-summary}
 
-The evaluation uses four testing layers, eight test scenarios, seven automated benchmarks, a Monte Carlo simulation, and 11 KPIs grounded in a measurement-focused philosophy. Section~\ref{sec:validity} outlines the primary validity constraints. Chapter~\ref{chap:results} presents the results.
+The evaluation uses four testing layers, eight test scenarios, nine automated benchmarks, a Monte Carlo simulation, and 11 KPIs grounded in a measurement-focused philosophy. Section~\ref{sec:validity} outlines the primary validity constraints. Chapter~\ref{chap:results} presents the results.
