@@ -1,0 +1,145 @@
+%% ======================================================================
+%% appH/appendix_h_main.tex
+%%
+%% Appendix H: Earlier Measurements (March--September 2026)
+%%
+%% Keeps the Chapter 7 measurements that the October 2026 campaign on the
+%% final code replaced: batch-100 inclusion capacity, the closed-loop
+%% stress test (26.2 TPS), single-chain batch latency, the first XCM
+%% delivery benchmark (sudo send, n = 10 per operation), and block weight
+%% with hand-set weights. Moved verbatim from Chapter 7 in October 2026,
+%% apart from linking sentences.
+%%
+%% Sections:
+%%   H.1 Inclusion capacity at batch size 100
+%%   H.2 Sustained throughput (stress test)
+%%   H.3 Single-chain and XCM latency
+%%   H.4 Block weight at increasing batch sizes
+%%
+%% External labels referenced:
+%%   chap:results, sec:validity, subsec:nft-tokenization, app:code,
+%%   sec:d-finding-b, subsec:26-tps-context
+%%
+%% Citations: none.
+%% ======================================================================
+
+\chapter{Earlier Measurements (March--September 2026)}\label{app:earlier-measurements}
+
+Chapter~\ref{chap:results} reports measurements taken on the final code in October 2026. This appendix keeps the measurements they replaced, taken between March and September 2026 with a closed-loop benchmark client, hand-set weights and the original XCM message; Section~\ref{sec:validity} gives the code version behind each. We keep them for traceability.
+
+\section{Inclusion Capacity at Batch Size 100}\label{sec:h-batch}
+
+Table~\ref{tab:throughput} reports 100 concurrent extrinsics per type against a single collator (6-second blocks). All four non-minting extrinsics achieved 100/100 inclusion in one block ($\geq$100 extrinsics per block, $\approx$16.6~TPS). No failure arose from block weight, space, or transaction-pool capacity.
+
+All failures were dispatch errors from the fifty-child bound then in place (removed in \texttt{2865ed0}; Section~\ref{subsec:nft-tokenization}): \texttt{MaxChildrenReached} directly, or cascading \texttt{SubscriptionNotFound}/\texttt{ViewPackNotFound} for dependent extrinsics. The benchmark characterizes storage-design capacity, not parachain throughput. Sustained throughput is in Section~\ref{subsec:stress-test}.
+
+Per-extrinsic TPS is not reported: elapsed time reflects how many blocks the harness waited before observing inclusion (1--4 blocks), not execution cost. Relative costs are in the FRAME weights (Appendix~\ref{app:code}; hand-set at the time, not benchmarked).
+
+\begin{longtable}{@{}L{0.29\linewidth} R{0.10\linewidth} R{0.10\linewidth} R{0.09\linewidth} L{0.30\linewidth}@{}}
+\caption{Single-Chain Inclusion Capacity at Batch Size 100}\label{tab:throughput}\\
+\toprule
+\textbf{Extrinsic} & \textbf{Succ.} & \textbf{Failed} & \textbf{Blocks} & \textbf{Failure cause} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table~\ref{tab:throughput} continued from previous page}}\\
+\toprule
+\textbf{Extrinsic} & \textbf{Succ.} & \textbf{Failed} & \textbf{Blocks} & \textbf{Failure cause} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\texttt{register\_content}      & 100 &   0 & 1 & None \\
+\texttt{check\_access}          & 100 &   0 & 1 & None \\
+\texttt{set\_royalty\_splits}   & 100 &   0 & 1 & None \\
+\texttt{query\_rights\_metadata} & 100 &  0 & 1 & None \\
+\addlinespace
+\texttt{subscribe}             &  50 &  50 & 1 & \texttt{MaxChildrenReached} \\
+\texttt{purchase\_ownership}    &  50 &  50 & 1 & \texttt{MaxChildrenReached} \\
+\texttt{purchase\_views}        &   0 & 100 & 0 & \texttt{MaxChildrenReached} \\
+\addlinespace
+\texttt{renew\_subscription}    &  50 &  50 & 1 & \texttt{SubscriptionNotFound}$^{\dagger}$ \\
+\texttt{enable\_auto\_renew}    &  50 &  50 & 1 & \texttt{SubscriptionNotFound}$^{\dagger}$ \\
+\texttt{disable\_auto\_renew}   &  50 &  50 & 1 & \texttt{SubscriptionNotFound}$^{\dagger}$ \\
+\texttt{consume\_view}          &  22 &  78 & 1 & \texttt{ViewPackNotFound}$^{\dagger}$ \\
+\end{longtable}
+
+{\footnotesize $\dagger$~Subscription, ownership and auto-renewal batches each used a freshly registered content item, so their 100-call batches exceeded the fifty-child bound on that item: 50 calls succeeded and 50 failed (renewal and auto-renewal calls failed for the 50 accounts whose subscriptions could not be created). Pay-per-view batches reused one item; this run predates the Finding~E fix, so each repeat purchase minted a new child, and the item reached the bound during the 50-call batch. \texttt{consume\_view} then succeeded only for the 22 accounts holding view packs. The bound was later removed (commit \texttt{2865ed0}).}
+
+\section{Sustained Throughput (Stress Test)}\label{subsec:stress-test}
+
+Under sustained load (200 accounts, 180~s), the harness recorded 4,713 included \texttt{register\_content} extrinsics in 27 blocks: 26.2~TPS, or 174.6 per block. This is the rate the benchmark client offered, not the chain's capacity. The client is closed-loop: it submits one transaction per account (200 in total), waits until all are included, and only then submits the next batch, so it cannot offer more than about 200 transactions per block. The chain was not saturated: 300 of the same extrinsics used 12.9\% of declared \texttt{ref\_time}, 2.2\% of measured proof size and about 62~ms of a 6~s block (Table~\ref{tab:block-weight}). The figure is therefore a lower bound on single-collator capacity, which we did not measure. The harness counters are also approximate: at several sampling points, recorded successes plus failures exceed submissions, so some transactions were counted more than once. From about 142~s the client exhausted nonces and issued $\sim$17,000 failed submissions in six seconds, a client limit rather than chain capacity. Only \texttt{register\_content} was measured, and the run predates the fixes for Findings~B, E, I, J and K (Section~\ref{sec:validity}).
+Over the full saturation window, including the nonce-exhaustion burst, the client-visible success rate was 22\%. It is not a consensus failure rate.
+
+\section{Single-Chain and XCM Latency}\label{sec:h-latency}
+
+Single-chain inclusion latency, measured from submission to inclusion in a block, was $\sim$6,000~ms (one parachain block) for 42 of the 53 successful batches in the throughput benchmark; within each batch, all transactions were included in the same block (spread $<$15~ms). Nine batches took longer: seven $\sim$18~s, one $\sim$24~s, and one $\sim$12~s. Two \texttt{subscribe} batches took $\sim$264~s and $\sim$606~s (about 44 and 101 block intervals). The $\sim$264~s batch is the 100-call \texttt{subscribe} batch in which 50 calls failed with \texttt{MaxChildrenReached} (Table~\ref{tab:throughput}). For the $\sim$606~s batch, the node logs needed to determine whether block production paused or whether the transactions waited in the pool were not retained, so it is reported as an unexplained outlier. The median batch latency was $\sim$6.0~s.
+
+In the XCM benchmark, Para~B sent each message with \texttt{sudo(polkadotXcm.send)}, so every message originated from Para~B itself and CCRMS charged execution fees to Para~B's sovereign account. Para~B runs the CCRMS binary, so an ordinary user there can also send a signed \texttt{polkadotXcm.send}; CCRMS then charges fees to, and dispatches under, that user's \texttt{HashedDescription}-derived account (Appendix~\ref{sec:d-finding-b}). The latency benchmark did not exercise this path.
+
+XCM results are in Table~\ref{tab:xcm-latency}.
+
+\begin{longtable}{@{}L{0.30\linewidth} R{0.14\linewidth} R{0.24\linewidth} R{0.23\linewidth}@{}}
+\caption{XCM Cross-Chain Delivery ($n=10$ per operation; finalized blocks)}\label{tab:xcm-latency}\\
+\toprule
+\textbf{Operation} & \textbf{Delivered} & \textbf{CCRMS blocks, median (range)} & \textbf{Latency (s), median (mean~$\pm$~s.d.)} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{l}{\emph{Table~\ref{tab:xcm-latency} continued from previous page}}\\
+\toprule
+\textbf{Operation} & \textbf{Delivered} & \textbf{CCRMS blocks, median (range)} & \textbf{Latency (s), median (mean~$\pm$~s.d.)} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}}\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+\texttt{xcm\_subscribe} & 10/10 & 5 (3--6) & 30 (28.8~$\pm$~6.2) \\
+\texttt{xcm\_purchase\_views} & 10/10 & 5 (3--7) & 30 (30.6~$\pm$~8.7) \\
+\texttt{xcm\_purchase\_ownership} & 10/10 & 5 (3--6) & 30 (28.8~$\pm$~6.2) \\
+All & 30/30 & 5 (3--7) & 30 (29.4~$\pm$~6.9); range 18--42 \\
+\end{longtable}
+
+{\footnotesize Blocks are counted from the CCRMS head observed when the send was confirmed on Para~B; seconds are measured from the timestamp of the Para~B block that included the send. Because the start points differ, blocks $\times$ 6~s need not equal the latency (a run can show 24~s with 6 blocks).}
+
+Each run sent an \texttt{xcm\_*} extrinsic from Para~B with a fresh beneficiary, and the harness read finalized CCRMS blocks until that beneficiary's \texttt{CrossChain*} event appeared. All 30 messages were delivered. Latency is measured on-chain, from the timestamp of the Para~B block that included the send to that of the CCRMS block containing the event, at 6~s resolution. The median was 30~s (5 CCRMS blocks), consistent across operations; client-observed time was longer (median 68~s) because the harness waits for finality. An earlier harness ($n=3$) matched the first pallet event in a fixed 15-block window and could match unrelated events; a first run of the corrected harness read unfinalized blocks and misreported delivered messages. The figures reported here read finalized blocks only (\texttt{xcm-latency.mjs}~v2.2). Asynchronous backing was already active (Section~\ref{subsec:26-tps-context}), so these figures include its effect; we did not break the delay down by stage.
+
+\section{Block Weight at Increasing Batch Sizes}\label{sec:h-block-weight}
+
+\begin{longtable}{@{}R{0.16\linewidth} R{0.25\linewidth} R{0.25\linewidth} R{0.25\linewidth}@{}}
+\caption{Block Weight Utilization at Increasing Batch Sizes}\label{tab:block-weight}\\
+\toprule
+\textbf{Batch Size} & \textbf{\texttt{ref\_time} Consumed} & \textbf{\texttt{proof\_size} Consumed} & \textbf{Block Construction Time} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{l}{\emph{Table~\ref{tab:block-weight} continued from previous page}}\\
+\toprule
+\textbf{Batch Size} & \textbf{\texttt{ref\_time} Consumed} & \textbf{\texttt{proof\_size} Consumed} & \textbf{Block Construction Time} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}}\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+50 & 2.2\% & 0.4\% & $\sim$10 ms \\
+100 & 4.3\% & 0.7\% & $\sim$21 ms \\
+150 & 6.5\% & 1.1\% & $\sim$31 ms \\
+200 & 8.6\% & 1.5\% & $\sim$42 ms \\
+250 & 10.7\% & 1.8\% & $\sim$52 ms \\
+300 & 12.9\% & 2.2\% & $\sim$62 ms \\
+\end{longtable}
+
+At 300 transactions, block weight accounts for 12.9\% of \texttt{ref\_time} and 2.2\% of \texttt{proof\_size}, with a construction time of approximately 62~ms ($\sim$1\% of the 6-second block). The declared proof size is zero in every hand-estimated weight (Appendix~\ref{app:code}), but the runtime's \texttt{StorageWeightReclaim} extension measures the proof size each transaction actually consumes and records that figure in the block weight, so the 2.2\% \texttt{proof\_size} figure is measured. The \texttt{ref\_time} figure, by contrast, is the sum of declared weights, not measured execution time.
