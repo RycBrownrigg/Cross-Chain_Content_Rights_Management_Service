@@ -67,11 +67,11 @@ We make three contributions, described in detail in Section~\ref{sec:summary-of-
 
 \begin{enumerate}
 
-\item \textbf{A feasibility result for a cross-chain unified rights record.} A single FRAME pallet with a priority-ordered access check across three storage maps encodes subscription, pay-per-view, and permanent ownership as native modes of a single record that other parachains can acquire via XCM and, given a trusted CCRMS state root, verify by storage proof. This addresses gap G7 (Chapter~\ref{chap:background}).
+\item \textbf{A feasibility result for a cross-chain unified rights record.} A single FRAME pallet with a priority-ordered access check across three storage maps encodes subscription, pay-per-view, and permanent ownership as native modes of a single record that other parachains can acquire via XCM and verify by storage proof against CCRMS state proven through the relay chain. This addresses gap G7 (Chapter~\ref{chap:background}).
 
-\item \textbf{Quantified decentralization--latency and revenue trade-offs.} The latency cost of decentralization is measured directly: CCRMS incurs a $67{,}000\times$ overhead relative to a centralized baseline. The creator-revenue advantage is small and conditional: in simulation, CCRMS out-earns centralized platforms in most scenarios only for creators above approximately 6,000 followers (the 50\% win-rate point); below 2,000 followers, its win rate falls below one in ten (8.7\% at 1,500--2,000; Table~\ref{tab:crossover-fine}).
+\item \textbf{Quantified decentralization--latency and revenue trade-offs.} The performance cost of decentralization is measured directly: CCRMS has about 60--75 times lower throughput than a centralized baseline, and an operation takes one or two 6~s blocks rather than under a millisecond. The creator-revenue advantage is small and conditional: in simulation, CCRMS out-earns centralized platforms in most scenarios only for creators above approximately 6,000 followers (the 50\% win-rate point); below 2,000 followers, its win rate falls below one in ten (8.7\% at 1,500--2,000; Table~\ref{tab:crossover-fine}).
 
-\item \textbf{A cross-chain rights artifact demonstrating XCM sufficiency.} The CCRMS parachain (two FRAME pallets, a smart contract layer, an EVM precompile, and benchmarking and simulation scripts) demonstrates that the standard three-instruction XCM sequence, available since v3, is sufficient for authenticated, issuance-style cross-chain rights operations without custom protocol extensions. The artifact is licensed under the MIT license.
+\item \textbf{A cross-chain rights artifact demonstrating XCM sufficiency.} The CCRMS parachain (three FRAME pallets, an EVM precompile, and benchmarking and simulation scripts) demonstrates that the standard three-instruction XCM sequence, available since v3, is sufficient for authenticated, issuance-style cross-chain rights operations without custom protocol extensions. The artifact is licensed under the MIT license.
 
 \end{enumerate}
 
@@ -105,7 +105,7 @@ The dissertation does not claim, assert, or imply:
 
 \item \textbf{Cross-chain atomicity or auto-renewal.} XCM \texttt{Transact} does not guarantee atomicity across chains, and cross-chain recurring renewals are not implemented: XCM has no scheduling instruction, so a renewal paid from another chain would require that chain to schedule the messages (e.g., with \texttt{pallet-scheduler}).
 
-\item \textbf{The prototype has been tested at the audience sizes that win in the simulation.} The former fifty-holder cap was removed, but no test exceeded 60 holders per content item (Section~\ref{sec:limitations}).
+\item \textbf{The prototype has been tested at the audience sizes that win in the simulation.} The former fifty-holder cap was removed; unit tests reached 60 holders per content item and benchmarks 2,000, below the audiences at which CCRMS wins (Section~\ref{sec:limitations}).
 
 \end{itemize}
 
