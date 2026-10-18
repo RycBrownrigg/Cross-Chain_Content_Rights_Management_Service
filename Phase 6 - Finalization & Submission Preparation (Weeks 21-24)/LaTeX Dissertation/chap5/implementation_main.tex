@@ -11,7 +11,7 @@
 %% the nine technical challenges that shaped the final design.
 %%
 %% Sections:
-%%   5.1 Pallet Implementation and Smart Contract Layer (summary)
+%%   5.1 Pallet Implementation and Interfaces (summary)
 %%   5.2 Cross-Chain Integration (2 subsections)
 %%   5.3 Challenges and Solutions (Table 5.1)
 %%   5.4 Summary
@@ -30,9 +30,9 @@
 
 This chapter describes what was built and how key decisions played out in practice. The development environment, toolchain, and workspace layout are documented in Appendix~\ref{app:code}. Section~\ref{sec:pallet-impl} summarizes the pallet implementation; Section~\ref{sec:cross-chain-integration} covers cross-chain integration; Section~\ref{sec:challenges-solutions} documents the nine challenges encountered and their resolutions.
 
-\section{Pallet Implementation and Smart Contract Layer}\label{sec:pallet-impl}
+\section{Pallet Implementation and Interfaces}\label{sec:pallet-impl}
 
-Figure~\ref{fig:component-overview} shows the six implementation components and their relationships.
+Figure~\ref{fig:component-overview} shows the five implementation components and their relationships.
 
 \begin{figure}[htbp]
 \vspace{\baselineskip}
@@ -49,15 +49,12 @@ Figure~\ref{fig:component-overview} shows the six implementation components and 
     >=Stealth
 ]
 %% Top row: external interface components
-\node[ext] (xcm) at (-3.8, 3.8) {
-    \textbf{XCM}\\
-    {\footnotesize remote parachain calls}
+\node[ext] (cli) at (-2.8, 3.8) {
+    \textbf{\texttt{pallet-rights-}}\\
+    \textbf{\texttt{client}}\\
+    {\footnotesize sending chain (Para~B)}
 };
-\node[ext] (ink) at (0, 3.8) {
-    \textbf{\texttt{rights\_manager}}\\
-    {\footnotesize ink!\ 6 wrapper contract}
-};
-\node[ext] (pre) at (3.8, 3.8) {
+\node[ext] (pre) at (2.8, 3.8) {
     \textbf{\texttt{ContentRights-}}\\
     \textbf{\texttt{Precompile}}\\
     {\footnotesize EVM read-only (H160)}
@@ -65,7 +62,7 @@ Figure~\ref{fig:component-overview} shows the six implementation components and 
 %% Core pallet
 \node[core, minimum width=5.5cm, minimum height=1.3cm] (pcr) at (0, 1.6) {
     \textbf{\texttt{pallet-content-rights}}\\[3pt]
-    {\footnotesize 17 extrinsics \quad 10 storage maps \quad 22 events}
+    {\footnotesize 19 extrinsics \quad 11 storage maps \quad 22 events}
 };
 %% Underlying support pallets
 \node[dep] (pnfts) at (-2.8, -0.8) {
@@ -78,18 +75,17 @@ Figure~\ref{fig:component-overview} shows the six implementation components and 
     {\footnotesize Merkle proof verification}
 };
 %% Arrows: callers to core
-\draw[->, thick] (xcm.south) -- node[lbl, near start, left]{\texttt{xcm\_*} extrinsics} (pcr.north);
-\draw[->, thick] (ink.south) -- node[lbl, near end, right]{forward calls} (pcr.north);
+\draw[->, thick] (cli.south) -- node[lbl, near start, left]{\texttt{xcm\_*} via XCM; outcome reported} (pcr.north);
 \draw[->, thick, dashed] (pre.south) -- node[lbl, near start, right]{storage reads} (pcr.north);
 %% Arrows: core to dependencies
 \draw[->, thick] (pcr.south) -- node[lbl, near end, left]{mint / nest / burn} (pnfts.north);
 \draw[->, thick, dashed] (pcr.south) -- node[lbl, near end, right]{state for proofs} (prv.north);
 \end{tikzpicture}
-\caption{CCRMS implementation-level component diagram. Solid arrows indicate active extrinsic dispatch; dashed arrows indicate read-only storage access. \texttt{pallet-content-rights} is the sole authoritative state layer; the ink!\ contract and EVM precompile are stateless wrappers that forward calls or read storage, respectively. XCM delivers cross-chain calls via HRMP. \texttt{pallet-rights-verifier} checks Merkle storage proofs of rights state against a caller-supplied state root; binding that root to finalized CCRMS state is not implemented (Section~\ref{subsec:xcm-flows}).}
+\caption{CCRMS implementation-level component diagram. Solid arrows indicate active extrinsic dispatch; dashed arrows indicate read-only storage access. \texttt{pallet-content-rights} is the sole authoritative state layer; the EVM precompile is a stateless wrapper that reads storage. \texttt{pallet-rights-client} on another chain sends \texttt{xcm\_*} requests over XCM (HRMP) and receives the outcome report. \texttt{pallet-rights-verifier} checks Merkle storage proofs of rights state against CCRMS state proven through recorded relay-chain roots (Section~\ref{subsec:xcm-flows}).}
 \label{fig:component-overview}
 \end{figure}
 
-The core of CCRMS is \texttt{pallet-content-rights}, a FRAME pallet that implements all business logic: content registration, the three monetization models (subscription, pay-per-view, and permanent ownership), on-chain royalty distribution to up to ten collaborators, automated subscription renewal via an \texttt{on\_initialize} hook that processes a \texttt{RenewalQueue} keyed by expiry block, and cross-chain variants of every financial operation. It exposes 17 dispatchable extrinsics, 10 storage items, and 22 event variants; the full reference tables are in Appendix~\ref{app:code}. \texttt{check\_access} is a signed extrinsic, so each call is recorded on-chain for auditability; a free, read-only view function, \texttt{access\_rights\_of}, returns the same answer without a transaction (commit \texttt{5cb09cd}). Neither enforces access by itself: a content server must query CCRMS and serve content only on a positive answer, and the prototype does not include such a server. Neither returns anything to a caller on another chain; given a trusted CCRMS state root, other chains could check rights status with \texttt{pallet-rights-verifier} (Section~\ref{subsec:xcm-flows}). Content rights are represented as NFT collections using a parent--child nesting model built on \texttt{pallet-nfts}: a parent Content NFT is the canonical on-chain identity for each piece of content, and each user's access rights are a child NFT tagged with a \texttt{rights\_type} attribute (Subscription, PPV, or Ownership). The smart contract and precompile layers are stateless wrappers; all authoritative state resides in the pallet (Appendices~\ref{sec:contract-first-pivot} and~\ref{sec:ink-discontinuation}).
+The core of CCRMS is \texttt{pallet-content-rights}, a FRAME pallet that implements all business logic: content registration, the three monetization models (subscription, pay-per-view, and permanent ownership), on-chain royalty distribution to up to ten collaborators, automated subscription renewal via an \texttt{on\_initialize} hook that processes a \texttt{RenewalQueue} keyed by expiry block, and cross-chain variants of every financial operation. It exposes 19 dispatchable extrinsics, 11 storage items, and 22 event variants; the full reference tables are in Appendix~\ref{app:code}. \texttt{check\_access} is a signed extrinsic, so each call is recorded on-chain for auditability; a free, read-only view function, \texttt{access\_rights\_of}, returns the same answer without a transaction (commit \texttt{5cb09cd}). Neither enforces access by itself: a content server must query CCRMS and serve content only on a positive answer, and the prototype does not include such a server. Neither returns anything to a caller on another chain; other chains check rights status with \texttt{pallet-rights-verifier} against CCRMS state proven through the relay chain (Section~\ref{subsec:xcm-flows}). Content rights are represented as NFT collections using a parent--child nesting model built on \texttt{pallet-nfts}: a parent Content NFT is the canonical on-chain identity for each piece of content, and each user's access rights are a child NFT tagged with a \texttt{rights\_type} attribute (Subscription, PPV, or Ownership). The precompile layer is a stateless wrapper, and all authoritative state resides in the pallet; the ink!\ contract layer was removed in commit \texttt{1ea3f36} (Appendices~\ref{sec:contract-first-pivot} and~\ref{sec:ink-discontinuation}).
 
 \section{Cross-Chain Integration}\label{sec:cross-chain-integration}
 
@@ -97,21 +93,21 @@ The core challenge in cross-chain integration is enabling remote parachains to a
 
 \subsection{XCM Message Flows}\label{subsec:xcm-flows}
 
-Cross-chain operations use XCM to enable remote parachains to acquire content rights. The runtime's XCM executor implements XCM~v5, the current version in the SDK used (the configuration imports \texttt{xcm::latest} and advertises \texttt{CurrentXcmVersion}). The benchmark sends a V3-encoded message, which \texttt{pallet-xcm} converts to the current version before delivery (Appendix~\ref{sec:xcm-message-structure}). The three instructions it uses, \texttt{WithdrawAsset}, \texttt{BuyExecution} and \texttt{Transact}, exist in every version since v3, so the sufficiency result concerns this standard instruction subset rather than an older protocol version. The pallet exposes five XCM extrinsics: \texttt{xcm\_subscribe}, \texttt{xcm\_renew\_subscription}, \texttt{xcm\_purchase\_views}, \texttt{xcm\_purchase\_ownership}, and \texttt{xcm\_transfer\_ownership} (callable locally only after Finding~B remediation; see Appendix~\ref{app:security}). Each separates the dispatch origin (\textbf{payer}) from the \textbf{beneficiary} of the rights record: when a remote parachain sends a \texttt{Transact} message, the origin is the remote parachain's sovereign account, but the rights record is issued to a distinct \texttt{beneficiary} account representing the end user on the remote chain.
+Cross-chain operations use XCM to enable remote parachains to acquire content rights. The runtime's XCM executor implements XCM~v5, the current version in the SDK used (the configuration imports \texttt{xcm::latest} and advertises \texttt{CurrentXcmVersion}). The first benchmark sent a V3-encoded message, which \texttt{pallet-xcm} converted to the current version before delivery (Appendix~\ref{sec:xcm-message-structure}); \texttt{pallet-rights-client} builds its program in the current version. The three instructions it uses, \texttt{WithdrawAsset}, \texttt{BuyExecution} and \texttt{Transact}, exist in every version since v3, so the sufficiency result concerns this standard instruction subset rather than an older protocol version. The pallet exposes five XCM extrinsics: \texttt{xcm\_subscribe}, \texttt{xcm\_renew\_subscription}, \texttt{xcm\_purchase\_views}, \texttt{xcm\_purchase\_ownership}, and \texttt{xcm\_transfer\_ownership} (callable locally only after Finding~B remediation; see Appendix~\ref{app:security}). Each separates the dispatch origin (\textbf{payer}) from the \textbf{beneficiary} of the rights record: when a remote parachain sends a \texttt{Transact} message, the origin is the remote parachain's sovereign account, but the rights record is issued to a distinct \texttt{beneficiary} account representing the end user on the remote chain.
 
 The runtime's XCM configuration follows the standard Cumulus pattern, with one customization: the \texttt{LocationToAccountId} chain adds the \texttt{HashedDescription} converter (with \texttt{DescribeFamily<\allowbreak DescribeAllTerminal>{}>}) and the \texttt{GlobalConsensus\allowbreak ParachainConvertsFor} converter, so the runtime can interpret Ethereum locations of the form \texttt{GlobalConsensus(Ethereum)} $\to$ \texttt{AccountKey20(0x...)}. This is required for Snowbridge (Section~\ref{subsec:snowbridge}); the full Ethereum-to-CCRMS flow is configured but has not been end-to-end tested.
 
-Each XCM rights operation uses the three-instruction sequence \texttt{WithdrawAsset}, \texttt{BuyExecution}, and \texttt{Transact}. This is sufficient because rights operations are stateful side effects, not asset transfers (Appendix~\ref{app:code} shows the full message structure). The endianness and fee-sizing findings (A.5, A.6 in Table~\ref{tab:challenges}) are the two most operationally significant surprises in the XCM integration.
+The core of each XCM rights operation is the three-instruction sequence \texttt{WithdrawAsset}, \texttt{BuyExecution}, and \texttt{Transact}, which suffices because rights operations are stateful side effects, not asset transfers. \texttt{pallet-rights-client} on the sending chain wraps it in a complete program: an appendix (\texttt{RefundSurplus}, \texttt{DepositAsset}) returns unused fees, \texttt{ReportTransactStatus} reports the outcome, and the client refunds the user's escrow if the call failed (Appendix~\ref{app:code} shows the message structure). The endianness and fee-sizing findings (A.5, A.6 in Table~\ref{tab:challenges}) are the two most operationally significant surprises in the XCM integration.
 
-All 30 test messages (10 per operation) were delivered. The median destination-chain delay was five CCRMS blocks (about 30~s; range 18--42~s), measured from on-chain timestamps of finalized blocks (Section~\ref{subsec:latency}, Table~\ref{tab:xcm-latency}).
+All 30 test requests (10 per operation) succeeded. The median destination-chain delay was five CCRMS blocks (24~s; range 18--30~s), and the outcome reached Para~B a median of 48~s after the request, measured from on-chain timestamps of finalized blocks (Section~\ref{subsec:latency}, Table~\ref{tab:xcm-client}).
 
-A secondary pallet, \texttt{pallet-rights-verifier}, checks Merkle storage proofs of CCRMS rights state. Three extrinsics (\texttt{verify\_ownership}, \texttt{verify\_subscription}, \texttt{verify\_view\_pack}) take a state root and a proof from the caller, construct the storage key, read the value from the proof, and emit a result event. The check is only as trustworthy as the state root, and the pallet accepts whatever root the caller supplies: anyone can build a trie containing a chosen value and submit its root. A consuming chain would first need a finalized CCRMS state root from a trusted source, for example the CCRMS head data in the relay-chain state, which a parachain can read through its relay-chain state proof. We did not implement that binding. The pallet is exercised only by seven unit tests that build their own tries, not across two chains, and \texttt{verify\_subscription} reports whether a subscription entry exists, not whether it has expired; the caller must compare the expiry block with the CCRMS block height. Proof validation costs roughly 100 million \texttt{ref\_time} per call.
+A secondary pallet, \texttt{pallet-rights-verifier}, runs on the consuming chain and checks Merkle storage proofs of CCRMS rights state without trusting the caller. Each block, it records the relay-parent number and storage root that the validators supplied, keeping the last 100. A caller submits two proofs: a relay-chain proof of the CCRMS head included at one of those relay blocks, which yields the CCRMS state root, and a CCRMS proof of the rights entry against that root. Three extrinsics (\texttt{verify\_ownership}, \texttt{verify\_subscription}, \texttt{verify\_view\_pack}) read the entry and emit a result event; \texttt{verify\_subscription} also checks expiry against the proven CCRMS block. The pallet has 14 unit tests, an end-to-end test on two local chains passed (Section~\ref{subsec:latency}), and its benchmarked cost is about 21~\textmu s plus 2.6~ns per proof byte.
 
 \subsection{Snowbridge Integration with Ethereum}\label{subsec:snowbridge}
 
 We extended the cross-chain architecture to Ethereum via Snowbridge, a trust-minimized bridge that uses light-client verification on both sides, eliminating custodians and relayer trust. During Phase~4 we bridged two 1-ETH transactions from a local Ethereum chain to a local AssetHub parachain using the Snowbridge pipeline, demonstrating that the CCRMS runtime can accept bridged Ethereum messages with the same XCM configuration as sibling-parachain messages (via \texttt{HashedDescription} and \texttt{GlobalConsensusParachainConvertsFor} in \texttt{LocationToAccountId}).
 
-The topology spans four parachains and a local Ethereum network: CCRMS (parachain 100); Bridge Hub (parachain 1013), which hosts the inbound queue and the Ethereum beacon light client; AssetHub (parachain 1000), which holds the foreign-asset reserve; and the Rococo relay chain. Four HRMP channels link Bridge Hub $\leftrightarrow$ AssetHub and AssetHub $\leftrightarrow$ CCRMS, carrying bridge messages and enabling future Polkadot--Ethereum interoperability.
+The topology spans three parachains, the Rococo relay chain and a local Ethereum network: CCRMS (parachain 100); Bridge Hub (parachain 1013), which hosts the inbound queue and the Ethereum beacon light client; and AssetHub (parachain 1000), which holds the foreign-asset reserve. Four HRMP channels link Bridge Hub $\leftrightarrow$ AssetHub and AssetHub $\leftrightarrow$ CCRMS, carrying bridge messages and enabling future Polkadot--Ethereum interoperability.
 
 The Ethereum side runs Geth v1.17.1 (chain ID 11155111) as the execution layer, Lodestar v1.35.0 as the beacon node, and the 16-contract Snowbridge Gateway suite was deployed via Forge (a Solidity contract deployment tool from the Foundry framework). After initializing the beacon light client, two relayer processes run: a beacon relay that forwards Lodestar finality events to the \texttt{EthereumBeaconClient} pallet, and an execution relay that forwards Gateway events from Geth to the \texttt{EthereumInboundQueue} pallet.
 
@@ -145,7 +141,7 @@ The CCRMS implementation encountered nine technical issues that shaped the final
 
 A.1 & RMRK 2.0 pallets frozen on SDK 0.9.36, incompatible with current monorepo & Replicated RMRK nesting semantics on \texttt{pallet-nfts} directly & Standards reimplementation is preferable when reference implementation is unmaintained \\
 \addlinespace
-A.2 & Contract-first design blocked: chain extensions non-functional for writes, debugging complexity & Inverted to pallet-first; retained ink! contract as thin wrapper & Pallet-first proved resilient to ink! discontinuation (A.9) \\
+A.2 & Contract-first design blocked: chain extensions non-functional for writes, debugging complexity & Inverted to pallet-first; retained ink! contract as thin wrapper (removed in \texttt{1ea3f36}) & Pallet-first proved resilient to ink! discontinuation (A.9) \\
 \addlinespace
 A.3 & Snowbridge beacon relay generated proofs at wrong gindex (54 vs.\ 86) & \texttt{forkVersions} field means activation epoch, not version hex; changed to plain epoch numbers (Appendix~\ref{sec:snowbridge-fork-version}) & Cryptographic systems fail silently on configuration errors \\
 \addlinespace
@@ -159,7 +155,7 @@ A.7 & \texttt{xcm\_transfer\_ownership} had no check that caller == \texttt{from
 \addlinespace
 A.8 & \texttt{MaxChildrenReached} at 50 subscribers per content item & Documented as known limitation; benchmark scripts rotated content items; cap removed in \texttt{2865ed0} & Bounded FRAME collections trade benchmarkability for capacity limits \\
 \addlinespace
-A.9 & ink! development discontinued Jan 2026 & 95\% of logic in pallet; contract layer is non-load-bearing; migration deferred & Minimize dependency on non-essential components for ecosystem resilience \\
+A.9 & ink! development discontinued Jan 2026 & 95\% of logic in pallet; contract layer was non-load-bearing and was removed (\texttt{1ea3f36}) & Minimize dependency on non-essential components for ecosystem resilience \\
 \end{longtable}
 
 \section{Summary}\label{sec:chapter-5-summary}

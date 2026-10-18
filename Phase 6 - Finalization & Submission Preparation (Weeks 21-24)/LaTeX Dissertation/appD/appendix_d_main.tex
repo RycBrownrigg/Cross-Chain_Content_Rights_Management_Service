@@ -6,7 +6,7 @@
 %% Expanded narratives and reference tables supporting Chapter 7's
 %% security and user-centric results. Covers the remediated security
 %% findings (B, E, I, J, K, M), the three accepted design properties
-%% (A, C, D), the open Finding L (unbenchmarked weights), the full
+%% (A, C, D), Finding L (unbenchmarked weights, fixed), the full
 %% error-variant test coverage matrix (18 of 20 tested), and the breakdown of cargo audit
 %% advisories from the transitive Polkadot SDK dependencies.
 %%
@@ -18,7 +18,7 @@
 %%   D.4 Finding I: Zero-View Denial of Service
 %%   D.5 Finding J: Child-NFT Divergence (High, Fixed)
 %%   D.6 Finding K: Auto-Renewal Starvation (Medium, Fixed)
-%%   D.7 Finding L: Unbenchmarked Extrinsic Weights (Medium if deployed, Open)
+%%   D.7 Finding L: Unbenchmarked Extrinsic Weights (Medium if deployed, Fixed)
 %%   D.8 Finding M: Renewal-Queue Griefing (Medium, Fixed)
 %%   D.9 Error Variant Coverage (Table: error variants and tests)
 %%   D.10 Static Analysis Advisory Breakdown (Table: 8 advisories)
@@ -79,11 +79,13 @@ Regression tests: the four existing auto-renewal group tests plus\\
 
 \section[Finding L: Unbenchmarked Weights]{Finding L: Unbenchmarked Extrinsic Weights}\label{sec:d-finding-l}
 
-\textbf{Severity:} Medium if deployed; Informational on the local testnet. \textbf{Status:} Open.
+\textbf{Severity:} Medium if deployed; Informational on the local testnet. \textbf{Status:} Fixed (commits \texttt{4a67169}, \texttt{47b18fb}, \texttt{870a10c}).
 
-\textbf{Description.} Every weight in \texttt{pallet-content-rights} (13 functions in \texttt{weights.rs}) and in \texttt{pallet-rights-verifier} (three functions) is hand-set with \texttt{Weight::from\_parts(\ldots, 0)}: an estimated \texttt{ref\_time} plus database reads and writes, and a declared proof size of zero. The \texttt{on\_initialize} renewal hook also accounts only for database operations. The runtime's \texttt{StorageWeightReclaim} extension records the proof size each transaction actually consumed, which is why the proof-size figures in Section~\ref{subsec:block-weight} are measured, but it does so after dispatch. Fees and block admission use the declared weight, so on a live parachain the proof-size cost of a transaction is not charged and cannot be bounded before it executes, and the \texttt{ref\_time} figures are estimates rather than measurements.
+\textbf{Description (before remediation).} Every weight in \texttt{pallet-content-rights} (13 functions in \texttt{weights.rs}) and in \texttt{pallet-rights-verifier} (three functions) is hand-set with \texttt{Weight::from\_parts(\ldots, 0)}: an estimated \texttt{ref\_time} plus database reads and writes, and a declared proof size of zero. The \texttt{on\_initialize} renewal hook also accounts only for database operations. The runtime's \texttt{StorageWeightReclaim} extension records the proof size each transaction actually consumed, which is why the proof-size figures in Section~\ref{subsec:block-weight} are measured, but it does so after dispatch. Fees and block admission use the declared weight, so on a live parachain the proof-size cost of a transaction is not charged and cannot be bounded before it executes, and the \texttt{ref\_time} figures are estimates rather than measurements.
 
 \textbf{Remediation.} Benchmark both pallets with FRAME benchmarking, including worst cases (the maximum number of royalty splits, a full \texttt{RenewalQueue} bucket, the deepest Merkle proof), and replace the hand-set values with the generated weights. Benchmarking was outside the scope of the prototype; it is a prerequisite for deployment (Appendix~\ref{sec:e-production}).
+
+\textbf{Resolution.} All three pallets are now benchmarked with FRAME benchmarking (50 steps, 20 repeats), including the worst cases above: ten royalty splits, a full renewal-window search, verifier proofs up to the 16,384-byte cap, and holder counts up to 2,000. The renewal hook is charged for renewals and split payments together, which corrected a 15\% undercharge, and measured block capacity matches the benchmark prediction (Section~\ref{subsec:benchmarks}). The weights were measured on an Apple M1 Max laptop and should be regenerated on reference hardware before deployment; XCM instruction weights remain fixed (Finding~C).
 
 \section[Finding M: Renewal-Queue Griefing]{Finding M: Renewal-Queue Griefing}\label{sec:d-finding-m}
 

@@ -250,7 +250,7 @@ The most significant architectural decision was to centralize the business logic
 
 The layered architecture determines the answers to SQ1 (cross-chain reach) and SQ2 (the latency--decentralization trade-off): each layer can evolve independently, so XCM protocol upgrades and relay-chain migration to JAM do not require changes to the Layer~3 business logic.
 
-The system is organized into six distinct, independently replaceable layers: (1) the \textbf{Polkadot relay chain} provides shared security and enables HRMP message passing; (2) the \textbf{parachain runtime} composes the CCRMS FRAME pallets, configures the XCM executor, and includes a custom EVM precompile; (3) the \textbf{business logic} layer comprises \texttt{pallet-content-rights} (17 extrinsics, 10 storage items) and \texttt{pallet-rights-verifier}; (4) the \textbf{NFT layer} uses the standard \texttt{pallet-nfts}, with parent--child nesting enabled by \texttt{pallet-content-rights}; (5) the \textbf{smart contract~/ precompile layer} provides EVM- and ink!-compatible access through the \texttt{rights\_manager} contract and the \texttt{ContentRightsPrecompile}, both of which are non-load-bearing wrappers; (6) the \textbf{cross-chain layer} manages XCM messaging (the runtime executes XCM~v5) and the Snowbridge integration. Independence among layers is a fundamental design objective: the smart contract layer may be removed or replaced, the XCM protocol may evolve beyond v5, and the relay chain may transition to JAM, all without affecting the pallet code.
+The system is organized into six distinct, independently replaceable layers: (1) the \textbf{Polkadot relay chain} provides shared security and enables HRMP message passing; (2) the \textbf{parachain runtime} composes the CCRMS FRAME pallets, configures the XCM executor, and includes a custom EVM precompile; (3) the \textbf{business logic} layer comprises \texttt{pallet-content-rights} (19 extrinsics, 11 storage items), \texttt{pallet-rights-verifier} and \texttt{pallet-rights-client}; (4) the \textbf{NFT layer} uses the standard \texttt{pallet-nfts}, with parent--child nesting enabled by \texttt{pallet-content-rights}; (5) the \textbf{precompile layer} provides EVM read access through the \texttt{ContentRightsPrecompile}, a non-load-bearing wrapper (an ink!\ wrapper contract in this layer was removed in commit \texttt{1ea3f36}); (6) the \textbf{cross-chain layer} manages XCM messaging (the runtime executes XCM~v5) and the Snowbridge integration. Independence among layers is a fundamental design objective: the precompile layer may be removed or replaced, the XCM protocol may evolve beyond v5, and the relay chain may transition to JAM, all without affecting the pallet code.
 
 \begin{figure}[t]
 \centering
@@ -267,18 +267,18 @@ The system is organized into six distinct, independently replaceable layers: (1)
      {\footnotesize FRAME pallet composition, XCM executor configuration, EVM precompile registration}};
 \node[layer, fill=green!18, below=3pt of l2] (l3)
     {\textbf{Layer 3: Business Logic}\\
-     {\footnotesize \texttt{pallet-content-rights} (17 extrinsics, 10 storage items); \texttt{pallet-rights-verifier}}};
+     {\footnotesize \texttt{pallet-content-rights} (19 extrinsics, 11 storage items); \texttt{pallet-rights-verifier}; \texttt{pallet-rights-client}}};
 \node[layer, fill=orange!18, below=3pt of l3] (l4)
     {\textbf{Layer 4: NFT Layer}\\
      {\footnotesize \texttt{pallet-nfts}: parent Content NFT per item; child rights NFTs per user per access mode}};
 \node[layer, fill=yellow!35, below=3pt of l4] (l5)
-    {\textbf{Layer 5: Smart Contract / Precompile}\\
-     {\footnotesize \texttt{rights\_manager} ink!\ wrapper contract; \texttt{ContentRightsPrecompile} (EVM read-only access)}};
+    {\textbf{Layer 5: Precompile}\\
+     {\footnotesize \texttt{ContentRightsPrecompile} (EVM read-only access); ink!\ wrapper contract removed (\texttt{1ea3f36})}};
 \node[layer, fill=purple!18, below=3pt of l5] (l6)
     {\textbf{Layer 6: Cross-Chain}\\
      {\footnotesize XCM inter-parachain messaging (v5 executor); Snowbridge trust-minimized Polkadot--Ethereum bridge}};
 \end{tikzpicture}
-\caption{CCRMS six-layer architecture (addresses SQ1 and SQ2). Each layer is independently replaceable: Layer~5 (smart contracts) may be removed, Layer~6 (XCM) may adopt later XCM versions, and Layer~1 (relay chain) may migrate to JAM, without modifying the business logic in Layer~3.}
+\caption{CCRMS six-layer architecture (addresses SQ1 and SQ2). Each layer is independently replaceable: Layer~5 (precompile) may be removed, Layer~6 (XCM) may adopt later XCM versions, and Layer~1 (relay chain) may migrate to JAM, without modifying the business logic in Layer~3.}
 \label{fig:layered-architecture}
 \end{figure}
 

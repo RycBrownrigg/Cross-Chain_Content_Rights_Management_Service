@@ -126,7 +126,7 @@ We organize testing into four layers, each executed at the lowest applicable lev
 ]
 \node[layer, fill=green!18] (l1) at (0,0) {
     \textbf{Layer 1: Unit Tests}\\
-    {\footnotesize 73 tests in mock runtime: 26 functional · 14 security · 10 XCM · 5 royalty · 12 auto-renewal · 2 metadata · 4 error-path;
+    {\footnotesize 77 tests in mock runtime: 26 functional · 14 security · 10 XCM · 5 royalty · 12 auto-renewal · 2 metadata · 4 error-path · 4 metered pay-per-view;
      \texttt{cargo test}; $\sim$3\,s; run on every commit.
      \emph{Does not cover:} network latency, live cross-chain routing, or sustained load.}
 };
@@ -144,7 +144,7 @@ We organize testing into four layers, each executed at the lowest applicable lev
 };
 \node[layer, fill=purple!18, above=3pt of l3] (l4) {
     \textbf{Layer 4: Snowbridge End-to-End}\\
-    {\footnotesize Full bridge stack: 4 parachains, Geth v1.17.1, Lodestar v1.35.0, 16 Gateway contracts,
+    {\footnotesize Full bridge stack: 3 parachains, Geth v1.17.1, Lodestar v1.35.0, 16 Gateway contracts,
      beacon and execution relayers; $\approx$40\,min beacon synchronization.
      Validates the complete Ethereum-to-Polkadot bridge pathway; run infrequently.}
 };
@@ -237,7 +237,7 @@ We designed eight test scenarios to cover the full range of evaluation activitie
 \addlinespace
 5 & Weights and fees & Benchmark every dispatchable of the three pallets (50 steps, 20 repeats); record the fees paid at zero and ten royalty splits. & Charged weight covers measured cost; fees reported \\
 \addlinespace
-6 & Security audit & Static analysis (\texttt{cargo clippy}, \texttt{cargo audit}), manual review of all 17 extrinsics, targeted unit tests for authorization gaps and edge cases. & No Critical/High findings unremediated at submission (KPI~9) \\
+6 & Security audit & Static analysis (\texttt{cargo clippy}, \texttt{cargo audit}), manual review of all 17 extrinsics (19 since the pay-per-view meter, \texttt{1ea3f36}), targeted unit tests for authorization gaps and edge cases. & No Critical/High findings unremediated at submission (KPI~9) \\
 \addlinespace
 7 & Reliability & Monitor block production for 120~s (baseline); kill the collator (SIGKILL, three runs; SIGTERM, one run), restart it and verify state; monitor for 120~s (recovery). & Recovery $<$60~s; 100\% state persistence \\
 \addlinespace
