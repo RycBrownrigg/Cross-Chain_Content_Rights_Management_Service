@@ -16,20 +16,20 @@
 %% Interpretation is deferred to Chapter 8.
 %%
 %% Sections:
-%%   7.1 Technical Results (8 subsections, Tables 7.1-7.8)
-%%   7.2 Economic Results (5 subsections, Tables 7.9-7.13)
-%%   7.3 Security and User-Centric Results (4 subsections, Tables 7.14-7.15)
-%%   7.4 Summary (Table 7.16)
+%% 7.1 Technical Results (8 subsections, Tables 7.1-7.8)
+%% 7.2 Economic Results (5 subsections, Tables 7.9-7.13)
+%% 7.3 Security and User-Centric Results (4 subsections, Tables 7.14-7.15)
+%% 7.4 Summary (Table 7.16)
 %%
 %% Tables (16 total): longtable with L{} and R{} fixed-width columns,
 %% except the reliability table (tabular). Measurements on the final code
 %% (October 2026); the measurements they replaced are in Appendix H.
 %%
 %% External labels referenced:
-%%   chap:discussion (Ch 8), sec:limitations (8.5),
-%%   sec:test-scenarios (6.4),
-%%   app:challenges (Appendix A), app:security (Appendix D),
-%%   subsec:26-tps-context (8.2.1), sec:h-block-weight (Appendix H)
+%% chap:discussion (Ch 8), sec:limitations (8.5),
+%% sec:test-scenarios (6.4),
+%% app:challenges (Appendix A), app:security (Appendix D),
+%% subsec:26-tps-context (8.2.1), sec:h-block-weight (Appendix H)
 %%
 %% Citations: none (empirical results chapter; sources are our own
 %% measurements and the Monte Carlo simulation).
@@ -37,7 +37,7 @@
 
 \chapter{Results}\label{chap:results}
 
-This chapter presents the measured results. Section~\ref{sec:technical-results} covers technical results, Section~\ref{sec:economic-results} covers economic results, and Section~\ref{sec:security-user-results} covers security and user-centric results. We defer interpretation to Chapter~\ref{chap:discussion}.
+This chapter presents the measured results. Section~\ref{sec:technical-results} covers technical results, Section~\ref{sec:economic-results} covers economic results, and Section~\ref{sec:security-user-results} covers security and user-centric results. Interpretation is deferred to Chapter~\ref{chap:discussion}.
 
 \section{Technical Results}\label{sec:technical-results}
 
@@ -45,9 +45,9 @@ The technical results address SQ1 (Section~\ref{subsec:latency}), SQ2 (Section~\
 
 \subsection{Throughput}\label{subsec:throughput}
 
-We measured throughput on the final code with an open-loop client: for each offered rate, it submits transactions on a fixed schedule for 60~s, whatever the chain is doing, and counts only transactions in finalized blocks. The collator used the single-state transaction pool, and the client re-signed, with the same nonce, any transaction lost in a discarded block (Finding~F, Table~\ref{tab:security-findings}). We swept \texttt{check\_access}, a read, once and \texttt{purchase\_views}, a payment, twice (Table~\ref{tab:open-loop}). In the committed runs, all 66,000 offered transactions (40,200 reads and 25,800 payments) were finalized; none was lost or rejected.
+We measured throughput on the final code with an open-loop client: for each offered rate, it submits transactions on a fixed schedule for 60~s, regardless of what the chain is doing, and counts only transactions in finalized blocks. The collator used the single-state transaction pool, and the client re-signed any transaction lost in a discarded block with the same nonce (Finding~F, Table~\ref{tab:security-findings}). We swept \texttt{check\_access}, a read, once and \texttt{purchase\_views}, a payment, twice (Table~\ref{tab:open-loop}). In the committed runs, all 66,000 offered transactions (40,200 reads and 25,800 payments) were finalized; none were lost or rejected.
 
-The achieved rate followed the offered rate up to 80 reads and 40 payments per second. Payments peaked at about 100 transactions per second (97.3 and 97.6 at 160 offered) and reads at about 125 (124.5 overall at 240 offered). At these peaks the limit is block weight: full blocks held 834 \texttt{purchase\_views} and 2,477 \texttt{check\_access}, against 835 and 2,477 predicted from the benchmarked weights (Section~\ref{subsec:benchmarks}), at 99.9--100\% of the normal-class \texttt{ref\_time} limit and at most 6.8\% of the proof-size limit. We did not offer 240 payments per second: funding the 1,440 accounts timed out, and blocks were already full at 120 and 160. The figures describe one machine with two relay-chain validators and one collator, not a production parachain.
+The achieved rate followed the offered rate up to 80 reads and 40 payments per second. Payments peaked at about 100 transactions per second (97.3 and 97.6 at 160 offered), and reads peaked at about 125 (124.5 overall at 240 offered). At these peaks, the limit is block weight: full blocks held 834 \texttt{purchase\_views} and 2,477 \texttt{check\_access}, compared with 835 and 2,477 predicted from the benchmarked weights (Section~\ref{subsec:benchmarks}), at 99.9--100\% of the normal-class \texttt{ref\_time} limit and at most 6.8\% of the proof-size limit. We did not offer 240 payments per second: funding the 1,440 accounts timed out, and blocks were already full at 120 and 160. The figures describe one machine with two relay-chain validators and one collator, not a production parachain.
 
 \begin{longtable}{@{}R{0.12\linewidth} R{0.16\linewidth} R{0.12\linewidth} R{0.12\linewidth} R{0.12\linewidth} R{0.15\linewidth}@{}}
 \caption{Open-Loop Throughput on the Final Code (60~s per rate; finalized blocks only)}\label{tab:open-loop}\\
@@ -71,31 +71,31 @@ The achieved rate followed the offered rate up to 80 reads and 40 payments per s
 
 \multicolumn{6}{@{}l}{\texttt{check\_access} (one run; predicted maximum 2,477 per block)} \\
 \addlinespace
-10  & 8.9  & 7.2   & 6.7  & 26.9 & 151 \\
-20  & 17.9 & 14.4  & 8.2  & 27.0 & 338 \\
-40  & 35.3 & 28.9  & 6.0  & 27.0 & 565 \\
-80  & 66.6 & 60.0  & 5.1  & 26.8 & 1,156 \\
-120 & 72.7 & 72.6  & 22.7 & 47.8 & 1,154 \\
-160 & 96.0 & 97.7  & 23.5 & 47.2 & 1,924 \\
+10 & 8.9 & 7.2 & 6.7 & 26.9 & 151 \\
+20 & 17.9 & 14.4 & 8.2 & 27.0 & 338 \\
+40 & 35.3 & 28.9 & 6.0 & 27.0 & 565 \\
+80 & 66.6 & 60.0 & 5.1 & 26.8 & 1,156 \\
+120 & 72.7 & 72.6 & 22.7 & 47.8 & 1,154 \\
+160 & 96.0 & 97.7 & 23.5 & 47.2 & 1,924 \\
 240 & 71.9 & 124.5 & 56.9 & 65.4 & 2,477 \\
 \addlinespace
 \multicolumn{6}{@{}l}{\texttt{purchase\_views} (window: run~1 / run~2; predicted maximum 835 per block)} \\
 \addlinespace
-10  & 9.1 / 9.3   & 7.0  & 7.9  & 27.0 & 160--222 \\
-20  & 17.3 / 17.9 & 14.4 & 8.3  & 26.9 & 279--333 \\
-40  & 34.2 / 25.2 & 26.1 & 11.8 & 41.3 & 548--578 \\
-80  & 48.0 / 52.0 & 47.5 & 25.0 & 48.8 & 834 \\
+10 & 9.1 / 9.3 & 7.0 & 7.9 & 27.0 & 160--222 \\
+20 & 17.3 / 17.9 & 14.4 & 8.3 & 26.9 & 279--333 \\
+40 & 34.2 / 25.2 & 26.1 & 11.8 & 41.3 & 548--578 \\
+80 & 48.0 / 52.0 & 47.5 & 25.0 & 48.8 & 834 \\
 120 & 78.0 / 84.3 & 77.5 & 18.6 & 43.4 & 834 \\
 160 & 97.3 / 97.6 & 95.6 & 10.2 & 49.6 & 834 \\
 \end{longtable}
 
-{\footnotesize Window: transactions in finalized blocks timestamped within the 60~s sending window, per second. Overall: all included transactions divided by the time from the start of sending to the last inclusion; it exceeds the window rate when blocks clear a backlog after sending stops. For \texttt{purchase\_views}, overall and latency columns are from run~2 (the committed results) and the maximum per block is the range over both runs. Inclusion latency is block timestamp minus submission time. Two \texttt{purchase\_views} values are outliers in which more transactions than usual were caught in discarded blocks: run~1 at 10~tx/s (p50 19.7~s) and run~2 at 40~tx/s (window 25.2). Predicted maxima are the normal-class \texttt{ref\_time} limit divided by the weight charged per transaction. Each sweep ran on a fresh network: networks degraded after many hours (finality stalled on one that had run for 12~h), and a failed funding round left the funding account with stranded nonces.}
+{\footnotesize Window: transactions in finalized blocks, timestamped within the 60~s sending window, per second. Overall: all included transactions divided by the time from the start of sending to the last inclusion; it exceeds the window rate when blocks clear a backlog after sending stops. For \texttt{purchase\_views}, the overall and latency columns are from run~2 (the committed results), and the maximum per block is the range over both runs. Inclusion latency is the block timestamp minus the submission time. Two \texttt{purchase\_views} values are outliers in which more transactions than usual were caught in discarded blocks: run~1 at 10~tx/s (p50 19.7~s) and run~2 at 40~tx/s (window 25.2). Predicted maxima are the normal-class \texttt{ref\_time} limit divided by the weight charged per transaction. Each sweep ran on a fresh network: networks degraded after many hours (finality stalled on one that had run for 12~h), and a failed funding round left the funding account with stranded nonces.}
 
 \subsection{Benchmarked Weights and Fees}\label{subsec:benchmarks}
 
-We generated the weights of all three pallets with FRAME benchmarking (50 steps, 20 repeats) on an Apple M1 Max laptop, not on Polkadot reference hardware, so absolute times are indicative (Table~\ref{tab:weights}). Payments cost 135--149~\textmu s plus 34--36~\textmu s per royalty split, about 490~\textmu s at ten splits, before database weight. Declared proof sizes are worst-case estimates; the runtime's \texttt{StorageWeightReclaim} extension returns the unused part after each transaction, which is why full blocks in Section~\ref{subsec:throughput} were limited by \texttt{ref\_time}.
+We generated the weights of all three pallets using FRAME benchmarking (50 steps, 20 repeats) on an Apple M1 Max laptop rather than on Polkadot reference hardware, so absolute times are indicative (Table~\ref{tab:weights}). Payments cost 135--149~\textmu s plus 34--36~\textmu s per royalty split, totaling about 490~\textmu s for ten splits, before database weight. Declared proof sizes are worst-case estimates; the runtime's \texttt{StorageWeightReclaim} extension returns the unused portion after each transaction, which is why full blocks in Section~\ref{subsec:throughput} were limited by \texttt{ref\_time}.
 
-Two results bear on earlier limitations. First, holder scale: on a content item with up to 2,000 holders, \texttt{subscribe}, \texttt{check\_access}, \texttt{consume\_view} and \texttt{transfer\_ownership} perform the same number of reads and writes. Execution time and proof size grow with the depth of the storage trie, mostly over the first few hundred holders (\texttt{consume\_view}: 72 to 137~\textmu s and 1.3 to 6.1~KB from 0 to 2,000 holders), and stay well within the 1.63~ms and 15.0~KB the runtime charges for it. Second, the renewal hook now charges for renewals and royalty splits together: in the worst case (ten renewals with 100 split payments) it measured 5,360~\textmu s and charges 5,674~\textmu s; the earlier charge, 4,250~\textmu s against 4,992 measured, was 15\% too low.
+Two results bear on earlier limitations. First, holder scale: on a content item with up to 2,000 holders, \texttt{subscribe}, \texttt{check\_access}, \texttt{consume\_view,} and \texttt{transfer\_ownership} perform the same number of reads and writes. Execution time and proof size grow with the depth of the storage trie, mostly over the first few hundred holders (\texttt{consume\_view}: 72 to 137~\textmu s and 1.3 to 6.1~KB from 0 to 2,000 holders), and remain well within the 1.63~ms and 15.0~KB the runtime charges for it. Second, the renewal hook now charges for renewals and royalty splits together: in the worst case (ten renewals with 100 split payments), it measured 5,360~\textmu s and charges 5,674~\textmu s; the earlier charge, 4,250~\textmu s against 4,992 measured, was 15\% too low.
 
 Measured fees (Table~\ref{tab:fees-measured}) are 0.004--0.005~UNIT per operation without royalty splits and about 0.009~UNIT with ten, or 0.04--0.09\% of a 10~UNIT purchase. They follow this runtime's fee configuration, so the absolute values are specific to the test network, but they are far below the 1--5\% CCRMS fee the simulation assumes (Section~\ref{subsec:fee-analysis}).
 
@@ -175,7 +175,7 @@ Client \texttt{request} / \texttt{on\_outcome} & 71 / 52 & 5 / 6; 2 / 2 & -- / 3
 
 In the open-loop runs (Table~\ref{tab:open-loop}), median inclusion latency was 5--8~s below saturation, about one block, and up to 57~s once blocks were full. The 95th percentile was about 27~s even at low rates, because transactions in blocks discarded at a session change were included only after re-signing (Finding~F, Table~\ref{tab:security-findings}).
 
-For cross-chain operations, a fresh signed user on Para~B called \texttt{pallet-}\allowbreak\texttt{rights-client}, which sends CCRMS a complete program: \texttt{WithdrawAsset} and \texttt{BuyExecution}, an appendix that returns unused fees (\texttt{RefundSurplus}, \texttt{DepositAsset}), then \texttt{Transact} and \texttt{ReportTransactStatus}; the outcome report settles the user's escrow on Para~B. All 30 requests succeeded (Table~\ref{tab:xcm-client}). Medians were five CCRMS blocks (24~s) to delivery and 48~s until the outcome was recorded on Para~B, measured between timestamps of finalized blocks; each block became final about 35--40~s after authoring (Section~\ref{subsec:reliability}). Every run kept the same execution fee (100,825,119,018 of the 150 billion base units withdrawn), refunded the rest and trapped nothing. In three runs requesting nonexistent content, Para~B received the error and refunded the escrow.
+For cross-chain operations, a fresh signed user on Para~B called \texttt{pallet-}\allowbreak\texttt{rights-client}, which sends CCRMS a complete program: \texttt{WithdrawAsset} and \texttt{BuyExecution}, an appendix that returns unused fees (\texttt{RefundSurplus}, \texttt{DepositAsset}), then \texttt{Transact} and \texttt{ReportTransactStatus}; the outcome report settles the user's escrow on Para~B. All 30 requests succeeded (Table~\ref{tab:xcm-client}). Medians were five CCRMS blocks (24~s) to delivery and 48~s until the outcome was recorded on Para~B, measured between timestamps of finalized blocks; each block became final about 35--40~s after authoring (Section~\ref{subsec:reliability}). Every run kept the same execution fee (100,825,119,018 of the 150 billion base units withdrawn), refunded the rest, and trapped nothing. In three runs requesting nonexistent content, Para~B received the error and refunded the escrow.
 
 \begin{longtable}{@{}L{0.27\linewidth} R{0.15\linewidth} R{0.13\linewidth} R{0.14\linewidth} R{0.14\linewidth}@{}}
 \caption{Cross-Chain Requests through \texttt{pallet-rights-client} ($n=10$ per operation; finalized blocks)}\label{tab:xcm-client}\\
@@ -206,7 +206,7 @@ All & 30/30 & 5 (5--7) & 24 (18--30) & 48 (42--54) \\
 Failure runs (nonexistent content) & 3/3 refunded & -- & -- & 48 (42--54) \\
 \end{longtable}
 
-{\footnotesize Medians, with ranges in parentheses; 16 October 2026, final code. Delivery: CCRMS block containing the \texttt{CrossChain*} event minus the Para~B block that included the request. Round trip: Para~B block containing the outcome report minus the same Para~B block. CCRMS blocks: counted from the CCRMS head at send time to the event. All times are on-chain block timestamps (6~s resolution).}
+{\footnotesize Medians, with ranges in parentheses; 16 October 2026, final code. Delivery: CCRMS block containing the \texttt{CrossChain*} event, excluding the Para~B block that included the request. Round trip: Para~B block containing the outcome report, excluding the same Para~B block. CCRMS blocks: counted from the CCRMS head at the time of sending to the event. All times are on-chain block timestamps (6~s resolution).}
 
 The verifier was tested end to end: Para~B checked CCRMS ownership against relay-chain roots it had recorded, with no caller-supplied root. Every run confirmed the owner, rejected a non-owner and refused an unrecorded relay block (\texttt{UnknownRelayBlock}); relay proofs were 1,332--1,352~bytes and rights proofs 819--921.
 
@@ -244,7 +244,7 @@ Royalty splits (per collaborator) & \texttt{RoyaltySplits} & 34 \\
 Child NFT nesting record & \texttt{Children} (removed in \texttt{2865ed0}; \texttt{Parent} also stores 8~bytes per child) & 8 (per child) \\
 \end{longtable}
 
-Growth was linear: the 50th item costs the same number of bytes as the first, so the cost per record does not depend on how many records exist. This measures storage cost, not lookup time. At one million content items and ten million subscribers, the CCRMS values alone come to about 1.3~GB, within the 500-byte-per-record Phase~2 target. This is a lower bound on state size: each child NFT also creates \texttt{pallet-nfts} entries (the item, the owner's account index and the \texttt{rights\_type} attribute), and every entry adds a storage key and trie nodes. None of these were measured.
+Growth was linear: the 50th item costs the same number of bytes as the first, so the cost per record does not depend on the number of records. This measures storage cost, not lookup time. At one million content items and ten million subscribers, the CCRMS values alone total about 1.3~GB, within the 500-byte-per-record Phase~2 target. This is a lower bound on state size: each child NFT also creates \texttt{pallet-nfts} entries (the item, the owner's account index, and the \texttt{rights\_type} attribute), and each entry adds a storage key and trie nodes. None of these were measured.
 
 \subsection{Reliability}\label{subsec:reliability}
 
@@ -269,7 +269,7 @@ Recovery & Net chain growth & 90\% (85--90\%) & 90\% \\
 \end{tabular}
 \end{table}
 
-The reliability test (\texttt{scripts/perf/reliability-test.mjs}, commit \texttt{d88ec4e}) killed the collator with SIGKILL, which gives the node no chance to shut down cleanly, restarted it with the same command line, and repeated this three times; one further run used SIGTERM for comparison. Each run monitored the chain for 120~s before the kill and for 120~s after recovery. Table~\ref{tab:reliability} reports medians and ranges.
+The reliability test (\texttt{scripts/perf/reliability-test.mjs}, commit \texttt{d88ec4e}) killed the collator with SIGKILL, which gave the node no chance to shut down cleanly. It was restarted with the same command line, and the process was repeated three times; one additional run used SIGTERM for comparison. Each run monitored the chain for 120~s before the kill and for 120~s after recovery. Table~\ref{tab:reliability} reports medians and ranges.
 
 After a SIGKILL, the node answered RPC requests within 3.8~s and authored a block within 6~s, but that block and the next one or two were later discarded: the first block to become part of the canonical chain was authored 17.9~s after the kill in all three runs, and the first post-kill block was finalized after about 47~s. After a SIGTERM, the first block authored (5.9~s) was kept, and finality followed at 40~s. Both are within the 60~s target (KPI~7). In every run, the last block finalized before the kill remained canonical, the test content and subscription records were byte-for-byte unchanged, and a new transaction was included after restart (KPI~8).
 
@@ -311,7 +311,7 @@ We bridged two 1~ETH transactions from the local Ethereum network to AssetHub vi
 8 & AssetHub & \texttt{foreignAssets.mint(Ether, Alice, 1 ETH)} succeeded \\
 \end{longtable}
 
-CCRMS was not on the path; the result confirms the local pipeline and the CCRMS runtime's location-converter configuration. The final hop to a CCRMS operation was not tested end-to-end (Section~\ref{sec:limitations}); integration challenges are in Appendix~\ref{app:challenges}.
+CCRMS was not on the path; the result confirms the local pipeline and the location-converter configuration for the CCRMS runtime. The final hop to a CCRMS operation was not tested end-to-end (Section~\ref{sec:limitations}); integration challenges are in Appendix~\ref{app:challenges}.
 
 \subsection{Comparative Analysis vs.\ Centralized Baseline}\label{subsec:comparative-analysis}
 
@@ -387,9 +387,9 @@ The simulation models 1,000 creators across 10,000 iterations under four platfor
 \coordinate (sp) at (0, -2.75);
 \draw[thick] (s2.south) -- (sp);
 %% Three platform nodes (bridge-based comparator: Appendix G only)
-\node[plat, fill=red!12]    (p1) at (-3.4, -3.55) {\textbf{Centralized}\\{\footnotesize 30--45\% fee}};
+\node[plat, fill=red!12] (p1) at (-3.4, -3.55) {\textbf{Centralized}\\{\footnotesize 30--45\% fee}};
 \node[plat, fill=orange!18] (p2) at ( 0.0, -3.55) {\textbf{Web3}\\{\footnotesize 0--2.5\% fee}};
-\node[plat, fill=green!18]  (p4) at ( 3.4, -3.55) {\textbf{CCRMS}\\{\footnotesize 1--5\% fee}};
+\node[plat, fill=green!18] (p4) at ( 3.4, -3.55) {\textbf{CCRMS}\\{\footnotesize 1--5\% fee}};
 \draw[->, thick] (sp) -| (p1.north);
 \draw[->, thick] (sp) -- (p2.north);
 \draw[->, thick] (sp) -| (p4.north);
@@ -436,13 +436,13 @@ Web3 marketplace (OpenSea-style) & 0--2.5\% & \$20,545 & \$3,268 & CCRMS +4.4\% 
 \textbf{CCRMS} & \textbf{1--5\%} & \textbf{\$21,443} & \textbf{\$2,377} & \textbf{Baseline} \\
 \end{longtable}
 
-The means in Table~\ref{tab:monte-carlo} are dominated by creators with large audiences. Across all ten million simulated creator-scenarios, median annual revenue is \$5,903 on the centralized platform and \$2,377 under CCRMS: the median creator earns less under CCRMS, because the median simulated audience (about 1,000 followers) lies well below the crossover. CCRMS earns more in 20.6\% of scenarios. Its 4.4\% higher mean comes from creators with large audiences, where both revenue and the fee saving are concentrated. The equal 4.4\% margin over Web3 marketplaces rests on unsourced churn and discovery assumptions, and its sign changes within their plausible range (Table~\ref{tab:web3-sensitivity}).
+The means in Table~\ref{tab:monte-carlo} are dominated by creators with large audiences. Across all ten million simulated creator-scenarios, median annual revenue is \$5,903 on the centralized platform and \$2,377 under CCRMS: the median creator earns less under CCRMS because the median simulated audience (about 1,000 followers) lies well below the crossover. CCRMS earns more in 20.6\% of scenarios. Its 4.4\% higher mean comes from creators with large audiences, where both revenue and the fee saving are concentrated. The equal 4.4\% margin over Web3 marketplaces rests on unsourced churn and discovery assumptions, and its sign changes within their plausible range (Table~\ref{tab:web3-sensitivity}).
 
-The model credits every platform with a secondary-sale stream, which the prototype does not pay to creators (Appendix~\ref{sec:e-resale-royalties}). Without that stream, the configuration closest to the prototype as built, the CCRMS mean advantage over the centralized configuration is 0.6\% and its win rate 18.1\%. An earlier version of the simulation overstated resale activity; Appendix~\ref{app:monte-carlo} documents the correction and both configurations.
+The model credits every platform with a secondary-sale stream, which the prototype does not pay creators for (Appendix~\ref{sec:e-resale-royalties}). Without that stream, the CCRMS, in the configuration closest to the prototype as built, has a 0.6\% advantage over the centralized configuration and an 18.1\% win rate. An earlier version of the simulation overstated resale activity; Appendix~\ref{app:monte-carlo} documents the correction and both configurations.
 
 \subsection{Audience Size Dependency}\label{subsec:audience-dependency}
 
-CCRMS's mean advantage (Table~\ref{tab:monte-carlo}) is not uniform: it is heavily dependent on \textbf{audience size}. Table~\ref{tab:audience-tiers} breaks results down by tier.
+CCRMS's mean advantage (Table~\ref{tab:monte-carlo}) is not uniform; it depends heavily on \textbf{audience size}. Table~\ref{tab:audience-tiers} breaks the results down by tier.
 
 \begin{longtable}{@{}L{0.12\linewidth} L{0.18\linewidth} R{0.20\linewidth} L{0.41\linewidth}@{}}
 \caption{CCRMS Win Rate Against Centralized Platform by Audience Tier}\label{tab:audience-tiers}\\
@@ -464,20 +464,20 @@ CCRMS's mean advantage (Table~\ref{tab:monte-carlo}) is not uniform: it is heavi
 \bottomrule
 \endlastfoot
 
-Tiny   & $<$100            & 0.0\% & Centralized algorithmic discovery dominates \\
+Tiny & $<$100 & 0.0\% & Centralized algorithmic discovery dominates \\
 \addlinespace
-Small  & 100--500          & 0.0\% & Fee savings insufficient to offset discovery \\
+Small & 100--500 & 0.0\% & Fee savings insufficient to offset discovery \\
 \addlinespace
-Medium & 500--2,000        & 3.5\% & Centralized usually preferred \\
+Medium & 500--2,000 & 3.5\% & Centralized usually preferred \\
 \addlinespace
-Large  & 2,000--10,000     & 37.5\% & Crossover; the 50\% point falls near 6,000 followers \\
+Large & 2,000--10,000 & 37.5\% & Crossover; the 50\% point falls near 6,000 followers \\
 \addlinespace
-Huge   & 10,000--100,000   & 84.5\% & CCRMS usually preferred \\
+Huge & 10,000--100,000 & 84.5\% & CCRMS usually preferred \\
 \addlinespace
-Mega   & 100,000+          & 93.0\% & CCRMS usually preferred \\
+Mega & 100,000+ & 93.0\% & CCRMS usually preferred \\
 \end{longtable}
 
-Win rate is the share of simulated scenarios in which a creator earns more under CCRMS than under a centralized platform. Below $\sim$6,000 followers (the 50\% point), centralized discovery usually outweighs fee savings; the win rate falls to 8.7\% at 1,500--2,000 followers (Table~\ref{tab:crossover-fine}). At 10,000 followers or more, the fee differential usually dominates, and CCRMS wins in 76--92\% of scenarios, rising with audience size. The crossover follows from the assumed additive discovery bonus: with no bonus on either platform, CCRMS wins in 97\% of scenarios (Table~\ref{tab:discovery-sweep}). It therefore characterizes the model, not observed creator behavior.
+Win rate is the share of simulated scenarios in which a creator earns more under CCRMS than under a centralized platform. Below $\sim$6,000 followers (the 50\% point), centralized discovery usually outweighs fee savings; the win rate falls to 8.7\% at 1,500--2,000 followers (Table~\ref{tab:crossover-fine}). At 10,000 followers or more, the fee differential usually dominates, and CCRMS wins in 76--92\% of scenarios, with the win rate rising with audience size. The crossover follows from the assumed additive discovery bonus: with no bonus on either platform, CCRMS wins in 97\% of scenarios (Table~\ref{tab:discovery-sweep}). This therefore characterizes the model rather than observed creator behavior.
 
 These results describe the CCRMS design; the prototype no longer caps holders per content item but has not been tested at these audience sizes (Section~\ref{sec:limitations}).
 
@@ -569,7 +569,7 @@ CCRMS & 1--5\% & Modeling assumption: protocol or treasury allowance, not a meas
 
 \subsection{Sensitivity Analysis}\label{subsec:sensitivity}
 
-A sensitivity analysis (Appendix~\ref{app:monte-carlo}) finds the advantage insensitive to content price (expected by construction: price multiplies every platform's gross revenue equally), moderately sensitive to adoption and conversion rates, and strongly sensitive to the audience distribution, the subscription period, the CCRMS fee, and the centralized discovery bonus. Each of the following eliminates the advantage on its own: a median audience of 500 followers, a 24-month subscription period, a CCRMS fee above about 7\%, or a discovery bonus about 25\% larger than assumed.
+A sensitivity analysis (Appendix~\ref{app:monte-carlo}) finds the advantage insensitive to content price (as expected, since price multiplies each platform's gross revenue equally), moderately sensitive to adoption and conversion rates, and strongly sensitive to audience distribution, the subscription period, the CCRMS fee, and the centralized discovery bonus. Each of the following alone eliminates the advantage: a median audience of 500 followers, a 24-month subscription period, a CCRMS fee above about 7\%, or a discovery bonus about 25\% larger than assumed.
 
 \subsection{Tested versus Simulated Audience Sizes}\label{subsec:prototype-bound}
 
@@ -616,7 +616,7 @@ D & Low & Zero-price content registration allowed & Accepted feature \\
 \addlinespace
 E & Low & View pack overwrite on re-purchase & \textbf{Fixed} (commits \texttt{9ceca57}, \texttt{a20ad8c}) \\
 \addlinespace
-F & Informational & After a hard kill, the collator's first 1--3 post-restart blocks were discarded; first block kept at 17.9~s. In steady state, the collator also discards and re-authors its last unincluded blocks at every relay-chain session change (every 60~s on the test relay chain), even without load. Transactions in discarded blocks are banned by the transaction pool and lost unless re-submitted; the open-loop client re-signed them with the same nonce (up to 13\% of transactions per rate) and lost none & Test-environment observation; cause established (commit \texttt{7198702}) \\
+F & Informational & After a hard kill, the collator's first 1--3 post-restart blocks were discarded; the first block kept at 17.9~s. In steady state, the collator also discards and re-authors its last unincluded blocks at every relay-chain session change (every 60~s on the test relay chain), even without load. Transactions in discarded blocks are banned by the transaction pool and lost unless re-submitted; the open-loop client re-signed them with the same nonce (up to 13\% of transactions per rate) and lost none & Test-environment observation; cause established (commit \texttt{7198702}) \\
 \addlinespace
 G & Positive & Finalized chain and state intact after three SIGKILL runs and one SIGTERM run & Confirmed \\
 \addlinespace
@@ -633,7 +633,7 @@ L & Medium if deployed & Unbenchmarked weights: every extrinsic weight was hand-
 M & Medium & Renewal-queue griefing: about 1,000 short-period auto-renewing subscriptions could keep the shared \texttt{RenewalQueue} full, disabling auto-renewal for all users (Appendix~\ref{sec:d-finding-m}) & \textbf{Fixed} (commit \texttt{facc3dc}) \\
 \end{longtable}
 
-Seven findings (B, E, I, J, K, L, M) have been remediated: B and E in commit \texttt{9ceca57}; J and K in commit \texttt{221e5fa}; I, together with E's cross-chain path, in commit \texttt{a20ad8c}; M in commit \texttt{facc3dc}; and L by benchmarking all three pallets (commits \texttt{4a67169}, \texttt{47b18fb} and \texttt{870a10c}). Regression tests are listed in Appendix~\ref{app:security}. The Finding~B remediation still allows a cross-chain transfer when the owner signs the message on the sending chain and holds ownership through their derived account; two xcm-simulator tests (commit \texttt{e258f1e}) confirm both the permitted transfer and the rejection of a different user. Transfers from a sovereign account, or between a user's local and remote identities, remain future work (Appendix~\ref{sec:e-delegation}). Three findings (A, C, D) are accepted design properties, and three (F, G, H) are reliability observations.
+Seven findings (B, E, I, J, K, L, M) have been remediated: B and E in commit \texttt{9ceca57}; J and K in commit \texttt{221e5fa}; I, together with E's cross-chain path, in commit \texttt{a20ad8c}; M in commit \texttt{facc3dc}; and L through benchmarking all three pallets (commits \texttt{4a67169}, \texttt{47b18fb,} and \texttt{870a10c}). Regression tests are listed in Appendix~\ref{app:security}. The remediation for Finding~B still allows a cross-chain transfer when the owner signs the message on the sending chain and holds ownership through their derived account; two xcm-simulator tests (commit \texttt{e258f1e}) confirm both the permitted transfer and the rejection of a different user. Transfers from a sovereign account, or between a user's local and remote identities, remain future work (Appendix~\ref{sec:e-delegation}). Three findings (A, C, D) are accepted design properties, and three (F, G, H) are reliability observations.
 
 \subsection{Test Coverage}\label{subsec:test-coverage}
 
@@ -674,15 +674,15 @@ Centralized DRM (e.g., Spotify) & 1 entity & 10,000 & 1 \\
 US DOJ ``unconcentrated'' threshold & -- & $<$1,500 & -- \\
 \end{longtable}
 
-Polkadot's HHI of $\sim$16.7 (as of September 2026, $\sim$600 validators) is well below the U.S.\ DOJ ``unconcentrated'' threshold of 1,500 and orders of magnitude lower than a centralized monopoly at 10,000. The Nakamoto coefficient ($\sim$160--200 for Polkadot vs.\ $\sim$5--7 for Ethereum PoS and 1 for centralized DRM) points the same way: counted per validator, Polkadot's HHI is about 600-fold lower than that of a single-entity centralized system, and nominally 70--120-fold lower than Ethereum PoS and 12--30-fold lower than Solana.
+Polkadot's HHI of $\sim$16.7 (as of September 2026, with $\sim$600 validators) is well below the U.S.\ DOJ ``unconcentrated'' threshold of 1,500 and orders of magnitude lower than a centralized monopoly at 10,000. The Nakamoto coefficient ($\sim$160--200 for Polkadot vs.\ $\sim$5--7 for Ethereum PoS and 1 for centralized DRM) points in the same direction: when measured per validator, Polkadot's HHI is about 600 times lower than that of a single-entity centralized system, nominally 70--120 times lower than Ethereum PoS, and 12--30 times lower than Solana.
 
-The HHI in Table~\ref{tab:hhi} counts validators, not the entities that control them. Several operators run many Polkadot validators, so the entity-level HHI is higher than 16.7 and the Nakamoto coefficient lower; we did not compute them. The Ethereum row, by contrast, reflects concentration among staking providers, so the rows are not strictly comparable. The conclusion is nonetheless robust: HHI for $N$ equal-sized entities is $10{,}000/N$, so Polkadot's validators would have to be controlled by fewer than seven equal entities to reach the 1,500 threshold.
+The HHI in Table~\ref{tab:hhi} counts validators, not the entities that control them. Several operators run multiple Polkadot validators, so the entity-level HHI is higher than 16.7 and the Nakamoto coefficient is lower; we did not compute them. By contrast, the Ethereum row reflects concentration among staking providers, so the rows are not strictly comparable. The conclusion is nonetheless robust: for $N$ equal-sized entities, the HHI is $10{,}000/N$, so Polkadot's validators would need to be controlled by fewer than seven equal entities to reach the 1,500 threshold.
 
-Table~\ref{tab:hhi} should be read as a statement about safety under a production parachain, not about the test network. The relay-chain HHI indicates who secures CCRMS state once a block is included. The evaluated prototype's liveness is limited to a single collator (Nakamoto coefficient 1 for block production). A deployed CCRMS would inherit Polkadot's validator set for safety and would still need a collator set (or equivalent coretime) for liveness. The validator-level 600-fold HHI contrast with centralized DRM is therefore a property of the intended hosting environment, not of the Zombienet used in Chapter~\ref{chap:results}.
+Table~\ref{tab:hhi} should be read as a statement about safety under a production parachain, not about the test network. The relay-chain HHI indicates who secures the CCRMS state once a block is included. The evaluated prototype's liveness is limited to a single collator (Nakamoto coefficient of 1 for block production). A deployed CCRMS would inherit Polkadot's validator set for safety and would still need a collator set (or an equivalent coretime) for liveness. The 600-fold validator-level HHI contrast with centralized DRM is therefore a property of the intended hosting environment, not of the Zombienet used in Chapter~\ref{chap:results}.
 
 \subsection{Static Analysis and Dependency Audit}\label{subsec:static-analysis}
 
-\texttt{cargo clippy} reported zero warnings. \texttt{cargo audit} reported 8 advisories in transitive SDK dependencies; none affect pallet code and all are mitigated by the sandboxed WASM runtime architecture (full list in Appendix~\ref{app:security}).
+\texttt{cargo clippy} reported zero warnings. \texttt{cargo audit} reported 8 advisories in transitive SDK dependencies; none affect pallet code, and all are mitigated by the sandboxed WASM runtime architecture (full list in Appendix~\ref{app:security}).
 
 \section{Summary}\label{sec:chapter-7-summary}
 
@@ -731,4 +731,4 @@ Table~\ref{tab:kpi-results} consolidates the measured outcomes for all 11 KPIs.
 11 & Decentralization ratio & Documented & \textbf{About 60--75$\times$ lower throughput; qualitatively superior decentralization} & \textbf{Yes} \\
 \end{longtable}
 
-Eight of eleven KPIs met their Table~\ref{tab:kpi-defs} targets in every measurement. KPIs~2 and~6 are met at the median (KPI~2: below saturation the median was 5--8~s but the 95th percentile about 27~s; KPI~6: one of eight 120~s windows reached exactly 85\%), and KPI~9 is recorded as met only under the interpretation ``no unremediated Critical/High in the author's audit''; there was no third-party review (Section~\ref{subsec:operational-limitations}). The KPI~9 target was originally ``0 Critical / 0 High findings''; it was reworded to ``no unremediated Critical/High findings at submission'' in September~2026, after Findings~B and~J were identified, because the audit's purpose was to find and fix such issues rather than to certify their absence.
+Eight of eleven KPIs met their Table~\ref{tab:kpi-defs} targets in every measurement. KPIs~2 and~6 were met at the median (KPI~2: below saturation, the median was 5--8~s, with the 95th percentile at about 27~s; KPI~6: one of eight 120~s windows reached exactly 85\%), and KPI~9 was recorded as met only under the interpretation ``no unremediated Critical/High in the author's audit''; there was no third-party review (Section~\ref{subsec:operational-limitations}). The KPI~9 target was originally ``0 Critical / 0 High findings''; it was reworded to ``no unremediated Critical/High findings at submission'' in September~2026, after Findings~B and~J were identified, because the audit's purpose was to find and fix such issues rather than to certify their absence.

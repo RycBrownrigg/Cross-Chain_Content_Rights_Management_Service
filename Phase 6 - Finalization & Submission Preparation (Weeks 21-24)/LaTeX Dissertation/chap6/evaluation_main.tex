@@ -11,28 +11,28 @@
 %% system was evaluated, not WHAT was measured.
 %%
 %% Sections:
-%%   6.1 Evaluation Approach (Table 6.1)
-%%   6.2 Testing Layers
-%%   6.3 Performance Testing Framework (Table 6.2)
-%%   6.4 Test Scenarios (Table 6.3)
-%%   6.5 Metrics and KPIs (Tables 6.4 and 6.5)
-%%   6.6 Testing Infrastructure (Table 6.6)
-%%   6.7 Validity and Limitations
-%%   6.8 Summary
+%% 6.1 Evaluation Approach (Table 6.1)
+%% 6.2 Testing Layers
+%% 6.3 Performance Testing Framework (Table 6.2)
+%% 6.4 Test Scenarios (Table 6.3)
+%% 6.5 Metrics and KPIs (Tables 6.4 and 6.5)
+%% 6.6 Testing Infrastructure (Table 6.6)
+%% 6.7 Validity and Limitations
+%% 6.8 Summary
 %%
 %% External labels referenced:
-%%   chap:research-questions (Ch 3), chap:results (Ch 7),
-%%   chap:discussion (Ch 8),
-%%   subsec:evaluation-philosophy (4.1.4),
-%%   tab:challenges (Table 5.3), app:security (Appendix D),
-%%   subsec:future-work-external-validation (9.3.1 in Table 9.1)
+%% chap:research-questions (Ch 3), chap:results (Ch 7),
+%% chap:discussion (Ch 8),
+%% subsec:evaluation-philosophy (4.1.4),
+%% tab:challenges (Table 5.3), app:security (Appendix D),
+%% subsec:future-work-external-validation (9.3.1 in Table 9.1)
 %%
 %% Citations: none (methodology chapter, not literature-based).
 %% ======================================================================
 
 \chapter{Evaluation and Testing}\label{chap:evaluation}
 
-This chapter outlines the evaluation methodology used to assess CCRMS against the research questions in Chapter~\ref{chap:research-questions}. It focuses on \textbf{how} the system was evaluated; the results are presented in Chapter~\ref{chap:results}. This chapter covers the evaluation approach, the four-layer testing architecture, the eight test scenarios, the 11 KPIs, the testing infrastructure, and the validity considerations that inform our interpretation of the findings.
+This chapter outlines the evaluation methodology used to assess CCRMS against the research questions in Chapter~\ref{chap:research-questions}. It focuses on \textbf{} the evaluation process; the results are presented in Chapter~\ref{chap:results}. It covers the evaluation approach, the four-layer testing architecture, the eight test scenarios, the 11 KPIs, the testing infrastructure, and the validity considerations that inform our interpretation of the findings.
 
 \section{Evaluation Approach}\label{sec:eval-approach}
 
@@ -69,7 +69,7 @@ SQ4 (Security and authorization) & Security audit, authorization unit tests & Re
 SQ5 (Economic viability) & Monte Carlo creator revenue simulation & Literature comparison \\
 \end{longtable}
 
-Table~\ref{tab:dsr-eval} classifies the same activities using the Framework for Evaluation in Design Science (FEDS) \citep{venableEtAl2016} and the evaluation methods of \citet{hevnerEtAl2004}. Every evaluation episode is artificial: it runs on a local testnet, in a simulator, or in a model, with no real creators or consumers. This places the evaluation in the FEDS Technical Risk and Efficacy strategy, which suits an artifact whose main design risks are technical and for which real-user and production-system evaluation would be prohibitively expensive. Formative episodes, chiefly the security audit and the tests that guided the design iterations, shaped the artifact; summative episodes report on it as built, with the code versions given in Section~\ref{sec:validity}. Because no evaluation was naturalistic, the results say nothing about adoption or user behavior.
+Table~\ref{tab:dsr-eval} classifies the same activities using the Framework for Evaluation in Design Science (FEDS) \citep{venableEtAl2016} and \citeauthor{hevnerEtAl2004}'s (\citeyear{hevnerEtAl2004}) evaluation methods. Every evaluation episode is artificial: it runs on a local testnet, in a simulator, or in a model, with no real creators or consumers. This places the evaluation in the FEDS Technical Risk and Efficacy strategy, which suits an artifact whose main design risks are technical and for which real-user and production-system evaluation would be prohibitively expensive. Formative episodes, chiefly the security audit and the tests that guided the design iterations, shaped the artifact; summative episodes report on it as built, with the code versions given in Section~\ref{sec:validity}. Because no evaluation was naturalistic, the results say nothing about adoption or user behavior.
 
 \begin{longtable}{@{}L{0.25\linewidth} L{0.11\linewidth} L{0.14\linewidth} L{0.12\linewidth} L{0.25\linewidth}@{}}
 \caption{Evaluation Activities Classified by DSR Evaluation Type}\label{tab:dsr-eval}\\
@@ -156,7 +156,7 @@ We organize testing into four layers, each executed at the lowest applicable lev
 
 \section{Performance Testing Framework}\label{sec:perf-framework}
 
-Automated scripts in \texttt{scripts/} and \texttt{scripts/perf/} cover various aspects of system behavior, and each produces machine-readable output. Table~\ref{tab:benchmarks} summarizes the benchmark categories.
+Automated scripts in \texttt{scripts/} and \texttt{scripts/perf/} cover various aspects of system behavior, each producing machine-readable output. Table~\ref{tab:benchmarks} summarizes the benchmark categories.
 
 \begin{longtable}{@{}L{0.17\linewidth} L{0.29\linewidth} L{0.48\linewidth}@{}}
 \caption{Benchmark Scripts}\label{tab:benchmarks}\\
@@ -248,7 +248,7 @@ The comparative benchmark is intentionally minimal, using Express.js for HTTP an
 
 \section{Metrics and Key Performance Indicators}\label{sec:kpis}
 
-Our evaluation uses 11 key performance indicators (KPIs) across four domains: technical, economic, security, and reliability. Each KPI includes a description, measurement methodology, originating source (the test scenario or activity that generates it), and a target value. We set these targets as stated design objectives during Phase~2 planning, informed by commercial comparators rather than published academic benchmarks; we treat them throughout as reference points, rather than strict pass/fail criteria. The inclusion latency target of two block intervals reflects the test environment's 6-second parachain block time; the chain-growth target of 85\% is sized for a single-collator Zombienet topology.
+Our evaluation uses 11 key performance indicators (KPIs) across four domains: technical, economic, security, and reliability. Each KPI includes a description, measurement methodology, source (the test scenario or activity that generates it), and a target value. We set these targets as stated design objectives during Phase~2 planning, informed by commercial comparators rather than published academic benchmarks; we treat them throughout as reference points rather than strict pass/fail criteria. The inclusion latency target of two block intervals reflects the test environment's 6-second parachain block time; the chain-growth target of 85\% is sized for a single-collator Zombienet topology.
 
 \begin{longtable}{@{}L{0.03\linewidth} L{0.22\linewidth} L{0.30\linewidth} L{0.17\linewidth} L{0.16\linewidth}@{}}
 \caption{KPI Definitions}\label{tab:kpi-defs}\\
@@ -337,17 +337,17 @@ Test scripts & \texttt{scripts/perf/*.mjs} (Node.js, \texttt{@polkadot/api} libr
 Centralized benchmark & \texttt{centralized-drm-}\allowbreak\texttt{benchmark/} (Express.js + SQL.js) \\
 \end{longtable}
 
-The single-machine topology simplifies setup and eliminates reliance on external infrastructure, with implications for interpreting the results discussed in Section~\ref{sec:validity}. Benchmark scripts and raw JSON outputs are version-controlled, enabling any reader with access to the Polkadot SDK toolchain to re-execute them independently.
+The single-machine topology simplifies setup and eliminates reliance on external infrastructure, with implications for the interpretation of the results discussed in Section~\ref{sec:validity}. Benchmark scripts and raw JSON outputs are version-controlled, enabling any reader with access to the Polkadot SDK toolchain to independently re-execute them.
 
 \section{Validity and Limitations}\label{sec:validity}
 
 \textbf{Internal validity.} We kept the test environment constant across runs and ran the deterministic unit-test suite on every commit. The cross-chain client measurement ran ten times per operation and is reported as medians; the open-loop sweep ran once for reads and twice for payments, and storage growth once, so those figures carry little or no measure of run-to-run variation.
 
-We did not re-run every benchmark after every fix. We measured throughput, latency, block utilization, fees, and FRAME benchmarks on the final code (15--17 October 2026); the measurements that they replaced are in Appendix~\ref{app:earlier-measurements}. The storage-growth measurement (31 March--1 April 2026) predates the remediation of Findings~B and~E (2 April) and of Findings~I, J and~K (September 2026). The fixes add checks and change collection settings but do not change the per-item storage layout (Table~\ref{tab:storage-costs}); we expect their effect on the reported figures to be small but did not re-measure it. The reliability test (28 September 2026, commit \texttt{d88ec4e}) predates the October code; we did not re-run it.
+We did not re-run every benchmark after every fix. We measured throughput, latency, block utilization, fees, and FRAME benchmarks on the final code (15--17 October 2026); the measurements they replaced are in Appendix~\ref{app:earlier-measurements}. The storage-growth measurement (31 March--1 April 2026) predates the remediation of Findings~B and~E (2 April) and Findings~I, J, and~K (September 2026). The fixes add checks and change collection settings but do not change the per-item storage layout (Table~\ref{tab:storage-costs}); we expect their effect on the reported figures to be small, but we did not re-measure. The reliability test (28 September 2026, commit \texttt{d88ec4e}) predates the October code; we did not re-run it.
 
 \textbf{External validity.} This is the dimension in which our evaluation is most limited. Four constraints apply: (1) we measure in a local Zombienet environment with two relay-chain validators and no real network latency, so the figures serve as upper bounds within the test environment rather than predictive metrics for production; (2) the Snowbridge integration uses a local Ethereum stack rather than a public testnet, avoiding variability in block times, MEV, contention, and beacon chain reorganizations; (3) the figures come from a local testnet with one core per parachain; elastic scaling, which could increase throughput, was not tested; (4) our scale is modest, with at most 1,440 sending accounts per rate, 2,000 holders per content item in benchmarks, and a few hundred content items, and empirical verification of linear storage growth at production scale has not yet been conducted.
 
-\textbf{Construct validity.} We measured throughput with an open-loop client up to saturation on one machine; this reflects the capacity of this test network, not a production parachain (Section~\ref{subsec:throughput}), and it is insufficient to assess user-perceived performance, which also depends on wallet user experience, mempool latency, and RPC responsiveness. The 90\% net chain growth describes a single collator on one machine, and says nothing about availability with several collators. The Monte Carlo simulation evaluates expected revenue using a probabilistic model; Appendix~\ref{app:monte-carlo} documents the input parameter sources and assumptions.
+\textbf{Construct validity.} We measured throughput with an open-loop client up to saturation on a single machine; this reflects the capacity of this test network, not a production parachain (Section~\ref{subsec:throughput}), and is insufficient to assess user-perceived performance, which also depends on wallet user experience, mempool latency, and RPC responsiveness. The 90\% net chain growth applies to a single collator on a single machine and says nothing about availability with multiple collators. The Monte Carlo simulation estimates expected revenue using a probabilistic model; Appendix~\ref{app:monte-carlo} documents the sources of input parameters and assumptions.
 
 \textbf{Threats to validity.} (a)~\textbf{Selection bias:} the eight test scenarios may not capture production conditions, such as high subscriber concurrency on a single content item, large multi-collator topologies, or extended multi-month uptime. (b)~\textbf{Measurement instrument bias:} any bug in \texttt{@polkadot/api} or \texttt{system.blockWeight} would propagate into our results; although the library is widely used, it is not bug-free. (c)~\textbf{Confirmation bias:} the author designed, implemented, and evaluated the system; we mitigate this risk by using externally referenced KPI targets and disclosing all scripts and raw results. (d)~\textbf{Single-author validation:} no external code review, third-party security audit, or benchmark validation has been conducted; we recognize this as a significant limitation and intend to address it in future work (Appendix~\ref{app:future-work}, E.1).
 

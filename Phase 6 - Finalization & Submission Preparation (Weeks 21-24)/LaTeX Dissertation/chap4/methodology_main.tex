@@ -11,21 +11,21 @@
 %% architecture, layered architecture).
 %%
 %% Sections:
-%%   4.1 Research Methodology (5 subsections)
-%%   4.2 System Design (6 subsections)
+%% 4.1 Research Methodology (5 subsections)
+%% 4.2 System Design (6 subsections)
 %%
 %% External labels referenced:
-%%   chap:background (Ch 2), chap:implementation (Ch 5),
-%%   chap:evaluation (Ch 6), chap:results (Ch 7),
-%%   sec:pallet-impl (5.2), sec:cross-chain-integration (5.3),
-%%   sec:challenges-solutions (5.4), sec:kpis (6.5),
-%%   sec:challenges-and-gaps (2.4),
-%%   app:work-plan (Appendix F),
-%%   sec:rmrk-to-pallet-nfts (Appendix A.1),
-%%   sec:contract-first-pivot (Appendix A.2),
-%%   sec:children-bound (Appendix A.8),
-%%   sec:ink-discontinuation (Appendix A.9),
-%%   subsec:bounded-vec-future (9.3.4 in Table 9.1)
+%% chap:background (Ch 2), chap:implementation (Ch 5),
+%% chap:evaluation (Ch 6), chap:results (Ch 7),
+%% sec:pallet-impl (5.2), sec:cross-chain-integration (5.3),
+%% sec:challenges-solutions (5.4), sec:kpis (6.5),
+%% sec:challenges-and-gaps (2.4),
+%% app:work-plan (Appendix F),
+%% sec:rmrk-to-pallet-nfts (Appendix A.1),
+%% sec:contract-first-pivot (Appendix A.2),
+%% sec:children-bound (Appendix A.8),
+%% sec:ink-discontinuation (Appendix A.9),
+%% subsec:bounded-vec-future (9.3.4 in Table 9.1)
 %%
 %% Citations: hevnerEtAl2004, peffersEtAl2007, chegenizadehEtAl2024
 %% ======================================================================
@@ -38,13 +38,13 @@ This chapter outlines the research methodology we used to develop CCRMS and the 
 
 \subsection{Design Science Research Framing}\label{subsec:dsr-framing}
 
-CCRMS is fundamentally a systems-building project with a primary artifact: a working software prototype. The most appropriate methodological framework is therefore \textbf{design science research (DSR)}, as defined by \citet{hevnerEtAl2004}. Our dissertation aligns with Hevner's seven DSR guidelines as follows: (1) \emph{design as an artifact:} the CCRMS parachain and seven implementation specifications; (2) \emph{problem relevance:} the commercial and academic gaps identified in Chapter~\ref{chap:background}; (3) \emph{design evaluation:} eleven KPIs measured in artificial evaluation episodes, classified in Table~\ref{tab:dsr-eval}; (4) \emph{research contributions:} the artifact, the design knowledge captured in the specifications, and the empirical measurements; (5) \emph{research rigor:} established Polkadot SDK primitives, standard Rust testing, and standard Monte Carlo methodology; (6) \emph{design as a search process:} four design iterations (Section~\ref{subsec:methodology-pivots}); (7) \emph{communication of research:} this dissertation and an open-source code release. The work also follows the six activities of the DSR process model of \citet{peffersEtAl2007}: problem identification and motivation (Chapters~\ref{chap:introduction} and~\ref{chap:background}), objectives of a solution (Chapter~\ref{chap:research-questions}), design and development (Chapters~\ref{chap:methodology} and~\ref{chap:implementation}), demonstration (the Zombienet and xcm-simulator runs), evaluation (Chapters~\ref{chap:evaluation} and~\ref{chap:results}), and communication (this dissertation and the code release).
+CCRMS is fundamentally a systems-building project with one primary artifact: a working software prototype. The most appropriate methodological framework is therefore \textbf{design science research (DSR)}, as defined by \citet{hevnerEtAl2004}. Our dissertation aligns with Hevner's seven DSR guidelines as follows: (1) \emph{design as an artifact:} the CCRMS parachain and seven implementation specifications; (2) \emph{problem relevance:} the commercial and academic gaps identified in Chapter~\ref{chap:background}; (3) \emph{design evaluation:} eleven KPIs measured in artificial evaluation episodes and classified in Table~\ref{tab:dsr-eval}; (4) \emph{research contributions:} the artifact, the design knowledge captured in the specifications, and the empirical measurements; (5) \emph{research rigor:} established Polkadot SDK primitives, standard Rust testing, and standard Monte Carlo methodology; (6) \emph{design as a search process:} four design iterations (Section~\ref{subsec:methodology-pivots}); and (7) \emph{communication of research:} this dissertation and an open-source code release. The work also follows the six activities of the DSR process model of \citet{peffersEtAl2007}: problem identification and motivation (Chapters~\ref{chap:introduction} and~\ref{chap:background}), objectives of a solution (Chapter~\ref{chap:research-questions}), design and development (Chapters~\ref{chap:methodology} and~\ref{chap:implementation}), demonstration (the Zombienet and xcm-simulator runs), evaluation (Chapters~\ref{chap:evaluation} and~\ref{chap:results}), and communication (this dissertation and the code release).
 
 DSR is particularly appropriate here because it treats both the artifact and the design knowledge it produces as coequal contributions.
 
 \subsection{Iterative Prototyping}\label{subsec:iterative-prototyping}
 
-Within the DSR framework, the development process follows an \textbf{iterative prototyping} model (build, test, measure, refine). We chose iteration deliberately: the Polkadot SDK monorepo releases stable versions approximately quarterly, making a waterfall approach prone to conclusions based on an outdated toolchain. The architectural intricacies of a cross-chain system mean that certain design decisions can be thoroughly assessed only once the system is operational. In practice, this iterative methodology led to four design iterations during Phase~4 (Section~\ref{subsec:methodology-pivots}). We executed the work across six four-week phases (Appendix~\ref{app:work-plan}); references to ``Phase~N'' throughout the dissertation denote work produced in that phase.
+Within the DSR framework, the development process follows an \textbf{iterative prototyping} model (build, test, measure, refine). We chose iteration deliberately: the Polkadot SDK monorepo releases stable versions approximately quarterly, making a waterfall approach prone to conclusions based on an outdated toolchain. The architectural intricacies of a cross-chain system mean certain design decisions can be assessed thoroughly only once the system is operational. In practice, this iterative methodology led to four design iterations during Phase~4 (Section~\ref{subsec:methodology-pivots}). We executed the work across six four-week phases (Appendix~\ref{app:work-plan}); references to ``Phase~N'' throughout the dissertation denote work produced in that phase.
 
 \subsection{Data Collection Methods}\label{subsec:data-collection}
 
@@ -66,11 +66,11 @@ This section outlines the conceptual design. Section~\ref{sec:pallet-impl} provi
 
 \subsection{The Unified Rights Record Concept}\label{subsec:unified-rights-token}
 
-This subsection addresses SQ3: it demonstrates that subscription, pay-per-view, and permanent ownership can serve as first-class access modes for a single on-chain record, rather than as separate platform categories.
+This subsection addresses SQ3 by demonstrating that subscription, pay-per-view, and permanent ownership can serve as first-class access modes for a single on-chain record rather than as separate platform categories.
 
-The principal intellectual contribution of CCRMS is the \textbf{unified rights record} and its cross-chain consumability: a single on-chain record that represents three modes of content access (an active subscription, a remaining pay-per-view balance, or permanent ownership) for a single content item, that other parachains can acquire via XCM and, given a trusted CCRMS state root, verify by storage proof.
+The principal intellectual contribution of CCRMS is its \textbf{unified rights record} and cross-chain consumability: a single on-chain record representing three modes of content access (an active subscription, a remaining pay-per-view balance, or permanent ownership) for a single content item. Other parachains can acquire the record via XCM and, given a trusted CCRMS state root, verify it by storage proof.
 
-This addresses gap G7 (Table~\ref{tab:gaps}): one content registration supports all three modes concurrently, with resolution via a single priority check.
+This addresses gap G7 (Table~\ref{tab:gaps}): one content registration supports all three modes concurrently, with resolution through a single priority check.
 
 \subsection{The Three Monetization Models}\label{subsec:three-models}
 
@@ -81,7 +81,7 @@ The architecture supports three models, each motivated by a different gap in the
 \begin{itemize}
 \item \textbf{Subscription:} time-limited access valid for a configurable number of blocks per content item, with optional automatic renewal triggered by an on-chain block hook.
 \item \textbf{Pay-per-view (PPV):} prepaid access to a specified number of views of a content item is available. Each \texttt{consume\_view} operation decrements the counter; additional purchases increase the count rather than overwrite it. Conceptualizing PPV as a counter rather than a sequence of individual view transactions avoids the micro-transaction problem that has historically impeded on-chain PPV models \citep{chegenizadehEtAl2024}.
-\item \textbf{Permanent ownership:} unrestricted and transferable access. Ownership is prioritized during the access verification process. Transfers burn the seller's child NFT and mint a new one for the buyer instead of moving the NFT. This keeps the \texttt{Ownership} map and the NFT holder in step, but the new NFT has a new item ID, so the token itself carries no ownership history; the chain of owners must be read from \texttt{OwnershipTransferred} events, which only archive nodes or indexers retain.
+\item \textbf{Permanent ownership:} unrestricted, transferable access. Ownership is prioritized during the access verification process. Transfers burn the seller's child NFT and mint a new one for the buyer instead of moving the NFT. This keeps the \texttt{Ownership} map and the NFT holder in step, but the new NFT has a new item ID, so the token itself carries no ownership history; the chain of owners must be read from \texttt{OwnershipTransferred} events, which only archive nodes or indexers retain.
 \end{itemize}
 
 A single content item can offer all three models concurrently, each with independently configured pricing. The \texttt{check\_access} function resolves rights in priority order (Ownership~>~Subscription~>~PPV).
@@ -132,18 +132,18 @@ A single content item can offer all three models concurrently, each with indepen
     \texttt{transfer\_ownership}}
 };
 \end{tikzpicture}
-\caption{The three monetization models natively supported by the unified rights record (addresses SQ3). A single content registration may offer all three models concurrently; \texttt{check\_access} resolves in priority order: Ownership $>$ Subscription $>$ PPV.}
+\caption{The three monetization models are natively supported by the unified rights record (addresses SQ3). A single content registration may offer all three models concurrently; \texttt{check\_access} resolves in the following priority order: Ownership $>$ Subscription $>$ PPV.}
 \label{fig:three-models}
 \end{figure}
 
 \subsection{NFT-Based Rights Tokenization}\label{subsec:nft-tokenization}
 
-NFT-based tokenization provides the technical foundation for SQ3: standard \texttt{pallet-nfts} primitives can encode RMRK 2.0 composability semantics for a unified token, without relying on unmaintained pallets.
+NFT-based tokenization provides the technical foundation for SQ3: standard \texttt{pallet-nfts} primitives can encode RMRK 2.0 composability semantics for a unified token without relying on unmaintained pallets.
 
 CCRMS encodes content rights as non-fungible tokens using a parent--child nesting model built on \texttt{pallet-nfts}. The decision to use NFTs rather than a bespoke storage configuration was motivated by their widespread acceptance as a standard, compatibility with existing digital wallets, and the clear separation of the content item's identity (the parent) from user-specific rights derived from it (the children). The storage maps are authoritative; child NFTs are non-transferable receipts, and ownership moves only through \texttt{transfer\_ownership}.
 The conceptual model: each content registration is an NFT collection comprising one parent Content NFT and zero or more child rights NFTs, each tagged with a \texttt{rights\_type} attribute (Subscription, PPV, or Ownership) and owned by the respective user. The parent--child structure serves three purposes: establishing identity, tokenizing individual rights, and enabling on-chain auditability of the rights-to-content relationship.
 
-The nesting pattern is inspired by RMRK 2.0, the composable NFT specification for Polkadot; however, it is implemented directly on top of \texttt{pallet-nfts} rather than relying on the \texttt{rmrk-substrate} pallets, which are locked to SDK 0.9.36. Appendix~\ref{sec:rmrk-to-pallet-nfts} details this transition. The outcome shows that RMRK-style composability can be achieved using only standard FRAME primitives.
+The nesting pattern is inspired by RMRK 2.0, the composable NFT specification for Polkadot. However, it is implemented directly on top of \texttt{pallet-nfts} rather than relying on the \texttt{rmrk-substrate} pallets, which are locked to SDK 0.9.36. Appendix~\ref{sec:rmrk-to-pallet-nfts} details this transition. The outcome shows that RMRK-style composability can be achieved using only standard FRAME primitives.
 
 \begin{figure}[htbp]
 \vspace{\baselineskip}
@@ -182,15 +182,15 @@ The nesting pattern is inspired by RMRK 2.0, the composable NFT specification fo
 \label{fig:nft-nesting}
 \end{figure}
 
-The prototype originally kept a \texttt{Children} index as a \texttt{BoundedVec} (a FRAME collection type with a fixed upper bound), which limited each content item to fifty holders over its lifetime. Because holders are already recorded in the three rights maps and nesting in the \texttt{Parent} map, commit \texttt{2865ed0} removed the index and the cap; Appendix~\ref{sec:children-bound} describes how the bound was found and Appendix~\ref{sec:e-child-cap} what remains.
+The prototype originally kept a \texttt{Children} index as a \texttt{BoundedVec} (a FRAME collection type with a fixed upper bound), which limited each content item to fifty holders over its lifetime. Because holders are already recorded in the three rights maps and nesting is recorded in the \texttt{Parent} map, commit \texttt{2865ed0} removed the index and the cap. Appendix~\ref{sec:children-bound} describes how the bound was found, and Appendix~\ref{sec:e-child-cap} describes what remains.
 
 \subsection{Cross-Chain Communication Model}\label{subsec:cross-chain-model}
 
 This model addresses SQ1 (XCM rights operations across chains) and SQ4 (payer--beneficiary authorization): the two properties that make cross-chain rights management nontrivial are the decoupling of payment from rights receipt and the verification of remote rights state.
 
-Cross-chain operation is the mechanism by which the unified rights record model enables portable digital ownership: a user who acquires rights on one blockchain should be able to use them on another without losing access or repurchasing. The model has two conceptual properties.
+Cross-chain operation is the mechanism through which the unified rights record model enables portable digital ownership: a user who acquires rights on one blockchain should be able to use them on another without losing access or having to repurchase them. The model has two conceptual properties.
 
-\textbf{Payer--beneficiary decoupling.} Each cross-chain rights operation distinguishes between the funding account and the rights recipient account. In a local call, the payer and the beneficiary are the same (the caller); in a cross-chain call, the dispatch origin is the sovereign account of the remote parachain, and the beneficiary is a separate user account. This configuration allows a remote parachain to acquire rights on behalf of its users without requiring those users to be present on CCRMS.
+\textbf{Payer--beneficiary decoupling.} Each cross-chain rights operation distinguishes between the funding account and the rights recipient account. In a local call, the payer and beneficiary are the same (the caller); in a cross-chain call, the dispatch origin is the sovereign account of the remote parachain, while the beneficiary is a separate user account. This configuration allows a remote parachain to acquire rights on behalf of its users without requiring them to be present on CCRMS.
 
 \begin{figure}[htbp]
 \vspace{\baselineskip}
@@ -232,25 +232,25 @@ Cross-chain operation is the mechanism by which the unified rights record model 
 \draw[dashed, gray, ->] (msg.south) -- ++(0,-1.1cm);
 \end{tikzpicture}%
 }
-\caption{XCM cross-chain rights operation (addresses SQ1 and SQ4). The three-instruction sequence dispatches an \texttt{xcm\_*} extrinsic on the CCRMS parachain, decoupling the paying account (Para~B sovereign account) from the rights beneficiary (the end user). The other \texttt{xcm\_*} extrinsics use the same pattern; \texttt{xcm\_transfer\_ownership} succeeds remotely only when the owner signs the message on Para~B and holds ownership through their derived account, not through the sovereign-account path shown here (Finding~B, Section~\ref{subsec:security-audit} and Appendix~\ref{sec:d-finding-b}).}
+\caption{XCM cross-chain rights operation (addresses SQ1 and SQ4). The three-instruction sequence dispatches an \texttt{xcm\_*} extrinsic on the CCRMS parachain, decoupling the paying account (Para~B sovereign account) from the rights beneficiary (the end user). The other \texttt{xcm\_*} extrinsics follow the same pattern; \texttt{xcm\_transfer\_ownership} succeeds remotely only when the owner signs the message on Para~B and holds ownership through their derived account, not through the sovereign-account path shown here (Finding~B, Section~\ref{subsec:security-audit} and Appendix~\ref{sec:d-finding-b}).}
 \label{fig:xcm-flow}
 \end{figure}
 
-\textbf{Verification of remote rights.} A second pallet, \texttt{pallet-rights-verifier}, checks Merkle storage proofs of CCRMS rights state. Given a CCRMS state root it trusts, a consuming chain can verify that an account holds a subscription, view pack, or ownership record without querying CCRMS. The prototype does not supply that trusted root; the caller provides it (Section~\ref{subsec:xcm-flows}). The design principle is that CCRMS rights are \textbf{canonical on the CCRMS chain}: other chains check them against CCRMS state rather than maintaining replicas.
+\textbf{Verification of remote rights.} A second pallet, \texttt{pallet-rights-verifier}, checks Merkle storage proofs of CCRMS rights state. Given a trusted CCRMS state root, a consuming chain can verify that an account holds a subscription, view pack, or ownership record without querying CCRMS. The prototype does not supply that trusted root; the caller provides it (Section~\ref{subsec:xcm-flows}). The design principle is that CCRMS rights are \textbf{canonical on the CCRMS chain}: other chains check them against CCRMS state rather than maintaining replicas.
 
-The model also extends beyond Polkadot via \textbf{Snowbridge}, a trust-minimized bridge connecting Polkadot and Ethereum. We configure the runtime to accept messages from Ethereum using the standard \texttt{LocationToAccountId} converters. At this stage, our architectural choice was to ensure \textbf{forward compatibility with Ethereum bridging without relying on it}. Section~\ref{sec:cross-chain-integration} provides a comprehensive account of the cross-chain integration.
+The model also extends beyond Polkadot via \textbf{Snowbridge}, a trust-minimized bridge connecting Polkadot and Ethereum. We configure the runtime to accept messages from Ethereum using the standard \texttt{LocationToAccountId} converters. At this stage, we chose an architecture that ensures \textbf{forward compatibility with Ethereum bridging without relying on it}. Section~\ref{sec:cross-chain-integration} provides a comprehensive account of the cross-chain integration.
 
 \subsection{Pallet-First Architecture}\label{subsec:pallet-first}
 
 The pallet-first decision directly shapes the answers to SQ2 (latency versus decentralization) and SQ3 (unified primitive): placing business logic in a FRAME pallet rather than in smart contracts reduces execution overhead and eliminates the chain-extension boundary that would otherwise constrain write operations.
 
-The most significant architectural decision was to centralize the business logic within a \textbf{FRAME pallet} rather than in smart contracts. This decision was made during Phase~4 for three reasons: the operational maturity gap between FRAME pallets and \texttt{pallet-revive}; the unavailability of the chain extension mechanism, which the original contract-first approach relied on for write operations; and a pallet-first design that uses standard Polkadot wallets without EVM-style adaptation. Appendix~\ref{sec:contract-first-pivot} documents this decision; the January 2026 ink! discontinuation announcement (Appendix~\ref{sec:ink-discontinuation}) confirmed the engineering rationale.
+The most significant architectural decision was to centralize the business logic within a \textbf{FRAME pallet} rather than in smart contracts. This decision was made during Phase~4 for three reasons: the operational maturity gap between FRAME pallets and \texttt{pallet-revive}; the unavailability of the chain extension mechanism, on which the original contract-first approach relied for write operations; and a pallet-first design that uses standard Polkadot wallets without EVM-style adaptation. Appendix~\ref{sec:contract-first-pivot} documents this decision; the January 2026 ink! discontinuation announcement (Appendix~\ref{sec:ink-discontinuation}) confirmed the engineering rationale.
 
 \subsection{Layered Architecture}\label{subsec:layered-architecture}
 
-The layered architecture determines the answers to SQ1 (cross-chain reach) and SQ2 (the latency--decentralization trade-off): each layer can evolve independently, so XCM protocol upgrades and relay-chain migration to JAM do not require changes to the Layer~3 business logic.
+The layered architecture answers SQ1 (cross-chain reach) and SQ2 (the latency--decentralization trade-off): each layer can evolve independently, so XCM protocol upgrades and relay-chain migration to JAM do not require changes to the Layer~3 business logic.
 
-The system is organized into six distinct, independently replaceable layers: (1) the \textbf{Polkadot relay chain} provides shared security and enables HRMP message passing; (2) the \textbf{parachain runtime} composes the CCRMS FRAME pallets, configures the XCM executor, and includes a custom EVM precompile; (3) the \textbf{business logic} layer comprises \texttt{pallet-content-rights} (19 extrinsics, 11 storage items), \texttt{pallet-rights-verifier} and \texttt{pallet-rights-client}; (4) the \textbf{NFT layer} uses the standard \texttt{pallet-nfts}, with parent--child nesting enabled by \texttt{pallet-content-rights}; (5) the \textbf{precompile layer} provides EVM read access through the \texttt{ContentRightsPrecompile}, a non-load-bearing wrapper (an ink!\ wrapper contract in this layer was removed in commit \texttt{1ea3f36}); (6) the \textbf{cross-chain layer} manages XCM messaging (the runtime executes XCM~v5) and the Snowbridge integration. Independence among layers is a fundamental design objective: the precompile layer may be removed or replaced, the XCM protocol may evolve beyond v5, and the relay chain may transition to JAM, all without affecting the pallet code.
+The system is organized into six distinct, independently replaceable layers: (1) the \textbf{Polkadot relay chain} provides shared security and enables HRMP message passing; (2) the \textbf{parachain runtime} composes the CCRMS FRAME pallets, configures the XCM executor, and includes a custom EVM precompile; (3) the \textbf{business logic} layer comprises \texttt{pallet-content-rights} (19 extrinsics, 11 storage items), \texttt{pallet-rights-verifier,} and \texttt{pallet-rights-client}; (4) the \textbf{NFT layer} uses the standard \texttt{pallet-nfts}, with parent--child nesting enabled by \texttt{pallet-content-rights}; (5) the \textbf{precompile layer} provides EVM read access through the \texttt{ContentRightsPrecompile}, a non-load-bearing wrapper (an ink!\ wrapper contract in this layer was removed in commit \texttt{1ea3f36}); (6) the \textbf{cross-chain layer} manages XCM messaging (the runtime executes XCM~v5) and the Snowbridge integration. Independence among layers is a fundamental design objective: the precompile layer may be removed or replaced, the XCM protocol may evolve beyond v5, and the relay chain may transition to JAM, all without affecting the pallet code.
 
 \begin{figure}[t]
 \centering
@@ -284,4 +284,4 @@ The system is organized into six distinct, independently replaceable layers: (1)
 
 \section{Summary}\label{sec:chapter-4-summary}
 
-This chapter framed CCRMS within the design science research paradigm and presented the six conceptual design decisions that govern implementation: the unified rights record (addressing gap G7), the three monetization models, NFT-based tokenization via \texttt{pallet-nfts}, the cross-chain payer--beneficiary model, the pallet-first architecture, and the six-layer system structure. Chapter~\ref{chap:implementation} covers implementation details.
+This chapter framed CCRMS within the design science research paradigm and presented the six conceptual design decisions that govern its implementation: the unified rights record (addressing gap G7), the three monetization models, NFT-based tokenization via \texttt{pallet-nfts}, the cross-chain payer--beneficiary model, the pallet-first architecture, and the six-layer system structure. Chapter~\ref{chap:implementation} covers implementation details.

@@ -9,22 +9,22 @@
 %% objectives, evaluation methods, and reporting chapters.
 %%
 %% Sections:
-%%   3.1 Primary Research Question
-%%   3.2 Sub-Questions (Table 3.1)
-%%   3.3 Research Objectives (Table 3.2)
-%%   3.4 Mapping Questions to Objectives, Methods, and Chapters (Table 3.3)
-%%   3.5 Summary
+%% 3.1 Primary Research Question
+%% 3.2 Sub-Questions (Table 3.1)
+%% 3.3 Research Objectives (Table 3.2)
+%% 3.4 Mapping Questions to Objectives, Methods, and Chapters (Table 3.3)
+%% 3.5 Summary
 %%
 %% External labels referenced:
-%%   chap:background (Ch 2), chap:conclusion (Ch 9),
-%%   subsec:evaluation-philosophy (4.1.4), app:objectives (Appendix B),
-%%   sec:future-work (9.3),
-%%   sec:cross-chain-integration (5.3), sec:pallet-impl (5.2),
-%%   sec:economic-results (7.2), sec:challenges-solutions (5.4),
-%%   subsec:latency (7.1.2), subsec:snowbridge-bridge (7.1.6),
-%%   subsec:comparative-analysis (7.1.7),
-%%   subsec:decentralization-hhi (7.3.3),
-%%   subsec:security-audit (7.3.1)
+%% chap:background (Ch 2), chap:conclusion (Ch 9),
+%% subsec:evaluation-philosophy (4.1.4), app:objectives (Appendix B),
+%% sec:future-work (9.3),
+%% sec:cross-chain-integration (5.3), sec:pallet-impl (5.2),
+%% sec:economic-results (7.2), sec:challenges-solutions (5.4),
+%% subsec:latency (7.1.2), subsec:snowbridge-bridge (7.1.6),
+%% subsec:comparative-analysis (7.1.7),
+%% subsec:decentralization-hhi (7.3.3),
+%% subsec:security-audit (7.3.1)
 %%
 %% Citations: none (this chapter is structural, not literature-based).
 %% ======================================================================
@@ -69,7 +69,7 @@ We decompose the primary research question into five sub-questions. Table~\ref{t
 
 SQ1 & To what extent can XCM carry recurring subscription renewal messages and rich rights metadata across Polkadot parachains and external networks, and what atomic success rates and cross-chain finality times are achievable? & G2, G3 & Existing cross-chain protocols lack native recurring payments and strip rights metadata. SQ1 asks whether standard XCM instructions (available since v3) can approximate subscription renewal behavior without custom extensions; XCM, including v5, has no scheduling instruction, so recurring behavior must come from runtime logic. \\
 \addlinespace
-SQ2 & What design patterns can minimize access verification latency while maintaining decentralization, and how do the resulting metrics compare across varying validator configurations? & G5 & The decentralization-latency trade-off is poorly characterized quantitatively. SQ2 asks for a direct measurement on a working Polkadot parachain with explicit numerical comparisons against centralized alternatives. \\
+SQ2 & What design patterns can minimize access verification latency while maintaining decentralization, and how do the resulting metrics compare across varying validator configurations? & G5 & The decentralization-latency trade-off is poorly characterized quantitatively. SQ2 asks for a direct measurement on a working Polkadot parachain, with explicit numerical comparisons against centralized alternatives. \\
 \addlinespace
 SQ3 & Can a single on-chain rights object simultaneously enforce subscription auto-renewal, pay-per-view consumption limits, and permanent ownership with automated royalty distribution across chains, and what are the resulting creator cost savings? & G7 & No existing system offers all three monetization models as first-class access modes of a single unified primitive. Story Protocol's PIL can be configured to approximate them but requires separate license-token types and does not natively model subscription renewal. SQ3 asks whether a unified primitive can be built and whether its economics justify the effort. \\
 \addlinespace
@@ -80,7 +80,7 @@ SQ5 & Under realistic creator audience distributions, does the CCRMS model produ
 
 \section{Research Objectives}\label{sec:research-objectives}
 
-We pursue the five sub-questions through six research objectives. Table~\ref{tab:research-objectives} summarizes each; Appendix~\ref{app:objectives} provides the full statements, deliverables, and revision notes.
+We pursue the five sub-questions through six research objectives. Table~\ref{tab:research-objectives} summarizes each, while Appendix~\ref{app:objectives} provides the full statements, deliverables, and revision notes.
 
 \begin{longtable}{@{}L{0.12\linewidth} L{0.58\linewidth} L{0.24\linewidth}@{}}
 \caption{Research Objectives Summary}\label{tab:research-objectives}\\
@@ -150,8 +150,8 @@ SQ4 (Security and authorization) & (added Phase~5) & RO3 & Security audit; autho
 SQ5 (Economic viability) & RO6 & RO4 & Monte Carlo simulation; comparative benchmark & Section~\ref{sec:economic-results}; Section~\ref{subsec:comparative-analysis} \\
 \end{longtable}
 
-SQ4 and SQ5 were added in Phase~5 (no direct Phase~2 objective link); RO5 was not implemented and is deferred to future work in Chapter~\ref{chap:conclusion}.
+SQ4 and SQ5 were added in Phase~5 (with no direct Phase~2 objective link); RO5 was not implemented and is deferred to future work in Chapter~\ref{chap:conclusion}.
 
 \section{Summary}\label{sec:chapter-3-summary}
 
-The five sub-questions and six research objectives are grounded in the gaps identified in Chapter~\ref{chap:background} and mapped to evaluation methods and reporting chapters in Table~\ref{tab:sub-questions}. SQ4 (security) and SQ5 (economic viability) were added in Phase~5, consistent with the DSR principle that the search process itself may modify the initial framing.
+The five sub-questions and six research objectives are grounded in the gaps identified in Chapter~\ref{chap:background} and mapped to the evaluation methods and reporting chapters in Table~\ref{tab:sub-questions}. SQ4 (security) and SQ5 (economic viability) were added in Phase~5, consistent with the DSR principle that the search process itself may modify the initial framing.
