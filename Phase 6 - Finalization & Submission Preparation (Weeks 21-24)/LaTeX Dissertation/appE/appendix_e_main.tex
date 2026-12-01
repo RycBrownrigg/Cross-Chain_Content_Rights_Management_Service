@@ -58,7 +58,7 @@ A future iteration would build a minimal web wallet integration or CLI tool and 
 
 \section{The Bridged-Payment Final Hop}\label{sec:e-bridged-payment}
 
-Closing the gap between bridged ETH on AssetHub and a paid CCRMS rights operation requires either configuring \texttt{PaymentCurrency} to accept the foreign Ether asset directly or inserting an explicit swap step to convert ETH to the native parachain token. Either approach is conceptually straightforward.
+The runtime now accepts Ether forwarded by AssetHub, holds it in \texttt{ForeignAssets}, and lets an XCM program swap it for UNIT at a fixed rate before paying for a rights operation (Section~\ref{subsec:snowbridge}); xcm-simulator tests cover the path. Two steps remain. The first is a run through the live local bridge, which \texttt{scripts/\allowbreak ether-payment-e2e.mjs} automates. The second replaces the test-network simplifications: the fixed exchange rate (a liquidity pool through \texttt{pallet-asset-conversion}, or an oracle) and the trust in AssetHub for the relay token, which the template runtime uses as its native token, so AssetHub can credit UNIT; a production chain should give its own token its own location. Paying transaction fees in Ether (\texttt{pallet-asset-tx-payment}) would let a user who holds only Ether act without UNIT.
 
 \section{Resale Royalties}\label{sec:e-resale-royalties}
 

@@ -311,7 +311,7 @@ We bridged two 1~ETH transactions from the local Ethereum network to AssetHub vi
 8 & AssetHub & \texttt{foreignAssets.mint(Ether, Alice, 1 ETH)} succeeded \\
 \end{longtable}
 
-CCRMS was not on the path; the result confirms the local pipeline and the location-converter configuration for the CCRMS runtime. The final hop to a CCRMS operation was not tested end-to-end (Section~\ref{sec:limitations}); integration challenges are in Appendix~\ref{app:challenges}.
+CCRMS was not on the path; the result confirms the local pipeline and the location-converter configuration for the CCRMS runtime. The final hop, paying for a CCRMS operation with bridged Ether, passes xcm-simulator tests (Section~\ref{subsec:snowbridge}) but has not run through the bridge; integration challenges are in Appendix~\ref{app:challenges}.
 
 \subsection{Comparative Analysis vs.\ Centralized Baseline}\label{subsec:comparative-analysis}
 
@@ -360,7 +360,7 @@ The economic results address SQ5 using Monte Carlo simulation, the audience-size
 
 \subsection{Monte Carlo Creator Revenue Simulation}\label{subsec:monte-carlo}
 
-The simulation models 1,000 creators across 10,000 iterations under four platform configurations, of which this chapter reports three. The fourth, a bridge-based configuration, uses an assumed fee range (8--15\%) with no published source, so it is reported only in Appendix~\ref{app:monte-carlo} as an illustrative comparator. The simulation projects one-year revenue using platform-specific fees, algorithmic discovery, and monthly churn. It uses a seeded pseudo-random number generator (xoshiro128**, seed~42), so every figure is reproducible to every reported digit (Node.js 22 or later). Full parameters are in Appendix~\ref{app:monte-carlo}; sensitivity analysis in Section~\ref{subsec:sensitivity}.
+The simulation models 1,000 creators across 10,000 iterations under five platform configurations, of which this chapter reports four. Direct-to-fan platforms (Patreon, Substack, Gumroad and similar) are the headline comparator, because they, like CCRMS, sell subscriptions and single items to a creator's own audience. A bridge-based configuration has no published fee source and appears only in Appendix~\ref{app:monte-carlo}. The simulation projects one-year revenue using platform-specific fees, algorithmic discovery, and monthly churn, for the prototype as built: no platform earns resale income, because the prototype pays creators no resale royalty (Appendix~\ref{sec:e-resale-royalties}). It uses a seeded pseudo-random number generator (xoshiro128**, seed~42), so every figure is reproducible to every reported digit (Node.js 22 or later). Full parameters are in Appendix~\ref{app:monte-carlo}; sensitivity analysis in Section~\ref{subsec:sensitivity}.
 
 \begin{figure}[htbp]
 \vspace{\baselineskip}
@@ -386,17 +386,20 @@ The simulation models 1,000 creators across 10,000 iterations under four platfor
 %% Branch point below s2
 \coordinate (sp) at (0, -2.75);
 \draw[thick] (s2.south) -- (sp);
-%% Three platform nodes (bridge-based comparator: Appendix G only)
-\node[plat, fill=red!12] (p1) at (-3.4, -3.55) {\textbf{Centralized}\\{\footnotesize 30--45\% fee}};
-\node[plat, fill=orange!18] (p2) at ( 0.0, -3.55) {\textbf{Web3}\\{\footnotesize 0--2.5\% fee}};
-\node[plat, fill=green!18] (p4) at ( 3.4, -3.55) {\textbf{CCRMS}\\{\footnotesize 1--5\% fee}};
+%% Four platform nodes (bridge-based comparator: Appendix G only)
+\node[plat, fill=blue!12] (p0) at (-4.2, -3.55) {\textbf{Direct-to-fan}\\{\footnotesize 8--18\% fee}};
+\node[plat, fill=red!12] (p1) at (-1.4, -3.55) {\textbf{Centralized}\\{\footnotesize 30--45\% fee}};
+\node[plat, fill=orange!18] (p2) at ( 1.4, -3.55) {\textbf{Web3}\\{\footnotesize 0--2.5\% fee}};
+\node[plat, fill=green!18] (p4) at ( 4.2, -3.55) {\textbf{CCRMS}\\{\footnotesize 1--5\% fee}};
+\draw[->, thick] (sp) -| (p0.north);
 \draw[->, thick] (sp) -| (p1.north);
-\draw[->, thick] (sp) -- (p2.north);
+\draw[->, thick] (sp) -| (p2.north);
 \draw[->, thick] (sp) -| (p4.north);
 %% Join point above s3
 \coordinate (jp) at (0, -4.6);
+\draw[thick] (p0.south) |- (jp);
 \draw[thick] (p1.south) |- (jp);
-\draw[thick] (p2.south) -- (jp);
+\draw[thick] (p2.south) |- (jp);
 \draw[thick] (p4.south) |- (jp);
 %% Step 3: aggregate outputs
 \node[flowstep, fill=green!18] (s3) at (0, -5.5) {
@@ -405,12 +408,12 @@ The simulation models 1,000 creators across 10,000 iterations under four platfor
 };
 \draw[->, thick] (jp) -- (s3.north);
 \end{tikzpicture}
-\caption{Monte Carlo simulation structure: 1,000 creators $\times$ 10,000 iterations = 10 million revenue paths per platform. Platform fee drawn uniformly each iteration; full parameters in Appendix~\ref{app:monte-carlo}.}
+\caption{Monte Carlo simulation structure: 1,000 creators $\times$ 10,000 iterations = 10 million revenue paths per platform. Platform fee drawn uniformly each iteration; direct-to-fan fees include card processing; full parameters in Appendix~\ref{app:monte-carlo}.}
 \label{fig:monte-carlo-flow}
 \end{figure}
 
 \begin{longtable}{@{}L{0.24\linewidth} L{0.12\linewidth} R{0.16\linewidth} R{0.16\linewidth} L{0.20\linewidth}@{}}
-\caption{Monte Carlo Creator Revenue Simulation (Annual Revenue Per Creator: Mean and Median)}\label{tab:monte-carlo}\\
+\caption{Monte Carlo Creator Revenue Simulation, Prototype as Built (Annual Revenue Per Creator: Mean and Median)}\label{tab:monte-carlo}\\
 \toprule
 \textbf{Platform Model} & \textbf{Fee Range} & \textbf{Mean Revenue} & \textbf{Median Revenue} & \textbf{Mean vs.\ CCRMS} \\
 \midrule
@@ -429,55 +432,55 @@ The simulation models 1,000 creators across 10,000 iterations under four platfor
 \bottomrule
 \endlastfoot
 
-Centralized (YouTube/Spotify-style) & 30--45\% & \$20,546 & \$5,903 & CCRMS +4.4\% \\
+Direct-to-fan (Patreon/Substack-style) & 8--18\% & \$1,528 & \$198 & CCRMS $-$2.4\% \\
 \addlinespace
-Web3 marketplace (OpenSea-style) & 0--2.5\% & \$20,545 & \$3,268 & CCRMS +4.4\% \\
+Centralized (YouTube/Spotify-style) & 30--45\% & \$1,365 & \$368 & CCRMS +9.3\% \\
 \addlinespace
-\textbf{CCRMS} & \textbf{1--5\%} & \textbf{\$21,443} & \textbf{\$2,377} & \textbf{Baseline} \\
+Web3 marketplace (OpenSea-style) & 0--2.5\% & \$1,471 & \$222 & CCRMS +1.4\% \\
+\addlinespace
+\textbf{CCRMS} & \textbf{1--5\%} & \textbf{\$1,492} & \textbf{\$156} & \textbf{Baseline} \\
 \end{longtable}
 
-The means in Table~\ref{tab:monte-carlo} are dominated by creators with large audiences. Across all ten million simulated creator-scenarios, median annual revenue is \$5,903 on the centralized platform and \$2,377 under CCRMS: the median creator earns less under CCRMS because the median simulated audience (about 1,000 followers) lies well below the crossover. CCRMS earns more in 20.6\% of scenarios. Its 4.4\% higher mean comes from creators with large audiences, where both revenue and the fee saving are concentrated. The equal 4.4\% margin over Web3 marketplaces rests on unsourced churn and discovery assumptions, and its sign changes within their plausible range (Table~\ref{tab:web3-sensitivity}).
-
-The model credits every platform with a secondary-sale stream, which the prototype does not pay creators for (Appendix~\ref{sec:e-resale-royalties}). Without that stream, the CCRMS, in the configuration closest to the prototype as built, has a 0.6\% advantage over the centralized configuration and an 18.1\% win rate. An earlier version of the simulation overstated resale activity; Appendix~\ref{app:monte-carlo} documents the correction and both configurations.
+Against direct-to-fan platforms, CCRMS earns 2.4\% less on the mean and more in only 30.9\% of scenarios. Its 9.3\% higher mean than centralized platforms comes from creators with large audiences, where both revenue and the fee saving are concentrated; it earns more in 23.4\% of scenarios. The means are dominated by large creators: median annual revenue is \$368 on the centralized platform, \$198 on direct-to-fan platforms and \$156 under CCRMS, because the median simulated audience (about 1,000 followers) lies well below either crossover. Absolute values are low because subscription adoption follows Patreon's published conversion range \citep{patreonConversion}. The 1.4\% margin over Web3 marketplaces rests on unsourced churn and discovery assumptions, and its sign changes within their plausible range (Table~\ref{tab:web3-sensitivity}). With a resale stream on every platform, CCRMS is 0.9\% ahead of direct-to-fan platforms. Appendix~\ref{app:monte-carlo} records this and earlier versions of the model, which reported a 4.4\% advantage over centralized platforms.
 
 \subsection{Audience Size Dependency}\label{subsec:audience-dependency}
 
-CCRMS's mean advantage (Table~\ref{tab:monte-carlo}) is not uniform; it depends heavily on \textbf{audience size}. Table~\ref{tab:audience-tiers} breaks the results down by tier.
+CCRMS's results (Table~\ref{tab:monte-carlo}) depend heavily on \textbf{audience size}. Table~\ref{tab:audience-tiers} breaks them down by tier.
 
-\begin{longtable}{@{}L{0.12\linewidth} L{0.18\linewidth} R{0.20\linewidth} L{0.41\linewidth}@{}}
-\caption{CCRMS Win Rate Against Centralized Platform by Audience Tier}\label{tab:audience-tiers}\\
+\begin{longtable}{@{}L{0.11\linewidth} L{0.15\linewidth} R{0.16\linewidth} R{0.16\linewidth} L{0.28\linewidth}@{}}
+\caption{CCRMS Win Rate by Audience Tier}\label{tab:audience-tiers}\\
 \toprule
-\textbf{Tier} & \textbf{Followers} & \textbf{Win rate vs centralized} & \textbf{Notes} \\
+\textbf{Tier} & \textbf{Followers} & \textbf{vs direct-to-fan} & \textbf{vs centralized} & \textbf{Notes} \\
 \midrule
 \endfirsthead
 
-\multicolumn{4}{l}{\emph{Table~\ref{tab:audience-tiers} continued from previous page}}\\
+\multicolumn{5}{l}{\emph{Table~\ref{tab:audience-tiers} continued from previous page}}\\
 \toprule
-\textbf{Tier} & \textbf{Followers} & \textbf{Win rate vs centralized} & \textbf{Notes} \\
+\textbf{Tier} & \textbf{Followers} & \textbf{vs direct-to-fan} & \textbf{vs centralized} & \textbf{Notes} \\
 \midrule
 \endhead
 
 \midrule
-\multicolumn{4}{r}{\emph{Continued on next page}}\\
+\multicolumn{5}{r}{\emph{Continued on next page}}\\
 \endfoot
 
 \bottomrule
 \endlastfoot
 
-Tiny & $<$100 & 0.0\% & Centralized algorithmic discovery dominates \\
+Tiny & $<$100 & 9.4\% & 0.0\% & Discovery dominates \\
 \addlinespace
-Small & 100--500 & 0.0\% & Fee savings insufficient to offset discovery \\
+Small & 100--500 & 13.3\% & 0.0\% & Fee savings insufficient to offset discovery \\
 \addlinespace
-Medium & 500--2,000 & 3.5\% & Centralized usually preferred \\
+Medium & 500--2,000 & 26.3\% & 4.8\% & Alternatives usually preferred \\
 \addlinespace
-Large & 2,000--10,000 & 37.5\% & Crossover; the 50\% point falls near 6,000 followers \\
+Large & 2,000--10,000 & 49.3\% & 45.2\% & Crossovers near 4,000 and 5,000 followers \\
 \addlinespace
-Huge & 10,000--100,000 & 84.5\% & CCRMS usually preferred \\
+Huge & 10,000--100,000 & 60.3\% & 89.7\% & CCRMS usually preferred; small margins against direct-to-fan \\
 \addlinespace
-Mega & 100,000+ & 93.0\% & CCRMS usually preferred \\
+Mega & 100,000+ & 62.6\% & 95.4\% & As above \\
 \end{longtable}
 
-Win rate is the share of simulated scenarios in which a creator earns more under CCRMS than under a centralized platform. Below $\sim$6,000 followers (the 50\% point), centralized discovery usually outweighs fee savings; the win rate falls to 8.7\% at 1,500--2,000 followers (Table~\ref{tab:crossover-fine}). At 10,000 followers or more, the fee differential usually dominates, and CCRMS wins in 76--92\% of scenarios, with the win rate rising with audience size. The crossover follows from the assumed additive discovery bonus: with no bonus on either platform, CCRMS wins in 97\% of scenarios (Table~\ref{tab:discovery-sweep}). This therefore characterizes the model rather than observed creator behavior.
+Win rate is the share of simulated scenarios in which a creator earns more under CCRMS. Against centralized platforms, both the 50\% point and the mean-revenue crossover fall near 5,000 followers (Table~\ref{tab:crossover-fine}); below it, centralized discovery usually outweighs fee savings, and above 10,000 followers CCRMS wins in 84--95\% of scenarios. That crossover follows from the assumed additive discovery bonus: with no bonus, CCRMS wins in 98\% of scenarios (Table~\ref{tab:discovery-sweep}). Against direct-to-fan platforms, the win rate passes 50\% near 4,000 followers, but CCRMS's mean revenue stays 0.4--4.4\% lower up to 100,000 followers: it wins narrowly and loses by more. These results characterize the model rather than observed creator behavior.
 
 These results describe the CCRMS design; the prototype no longer caps holders per content item but has not been tested at these audience sizes (Section~\ref{sec:limitations}).
 
@@ -504,8 +507,9 @@ Table~\ref{tab:breakeven} reports the per-scenario break-even rates.
 \bottomrule
 \endlastfoot
 
-CCRMS vs Centralized & 20.6\% \\
-CCRMS vs Web3 marketplace & 28.6\% \\
+CCRMS vs Direct-to-fan & 30.9\% \\
+CCRMS vs Centralized & 23.4\% \\
+CCRMS vs Web3 marketplace & 23.4\% \\
 \end{longtable}
 
 Per-scenario win rates are lower than the mean comparison in Table~\ref{tab:monte-carlo} suggests, because CCRMS loses in small-audience scenarios.
@@ -532,9 +536,10 @@ Table~\ref{tab:ci} reports the central 95\% range of simulated total revenue.
 \bottomrule
 \endlastfoot
 
-Centralized & \$13.5M--\$31.9M \\
-Web3 marketplace & \$13.4M--\$33.2M \\
-\textbf{CCRMS} & \textbf{\$14.0M--\$34.5M} \\
+Direct-to-fan & \$1.02M--\$2.50M \\
+Centralized & \$0.89M--\$2.13M \\
+Web3 marketplace & \$0.98M--\$2.38M \\
+\textbf{CCRMS} & \textbf{\$1.00M--\$2.44M} \\
 \end{longtable}
 
 These ranges overlap across all platforms; the per-scenario win rates in Table~\ref{tab:audience-tiers} provide the stronger comparison.
@@ -560,6 +565,8 @@ These ranges overlap across all platforms; the per-scenario win rates in Table~\
 \bottomrule
 \endlastfoot
 
+Direct-to-fan & 5--15\% + card processing & Buy Me a Coffee 5\% \citep{buyMeACoffeeFees2026}; Patreon 10\% \citep{patreonFees2025}; Substack 10\% \citep{substackFees2026}; Gumroad 10\% + \$0.50 \citep{gumroadFees2026}; Bandcamp 15\% \citep{bandcampFees2026}; card processing about 2.9\% + \$0.30 per payment \\
+\addlinespace
 Centralized & 30--60\% & YouTube \citep{youtubePartnerProgram}, Spotify \citep{spotifyForArtists}, Apple Music \citep{appleForArtists}, Audible \citep{audibleAcx} \\
 \addlinespace
 Web3 marketplace & 0--2.5\% & \citet{binanceResearch2023}; OpenSea (2.5\% \citep{openSeaFees}); Magic Eden (2\% \citep{magicEdenFees}); Blur 0.5\% proposal \citep{theBlock2024} \\
@@ -569,13 +576,13 @@ CCRMS & 1--5\% & Modeling assumption: protocol or treasury allowance, not a meas
 
 \subsection{Sensitivity Analysis}\label{subsec:sensitivity}
 
-A sensitivity analysis (Appendix~\ref{app:monte-carlo}) finds the advantage insensitive to content price (as expected, since price multiplies each platform's gross revenue equally), moderately sensitive to adoption and conversion rates, and strongly sensitive to audience distribution, the subscription period, the CCRMS fee, and the centralized discovery bonus. Each of the following alone eliminates the advantage: a median audience of 500 followers, a 24-month subscription period, a CCRMS fee above about 7\%, or a discovery bonus about 25\% larger than assumed.
+A sensitivity analysis (Appendix~\ref{app:monte-carlo}) finds the advantage over centralized platforms insensitive to content price and strongly sensitive to the audience distribution, the CCRMS fee and the discovery bonus: a median audience of 500 followers, a CCRMS fee above about 12\%, or a discovery bonus 50\% larger than assumed each eliminates it. Against direct-to-fan platforms, CCRMS trails even at a 1\% fee; it leads only when payments are cheap or frequent, because the fixed \$0.30 card fee then weighs most: by 3.8\% with prices up to \$20, and by 10.4\% with one-month subscriptions.
 
 \subsection{Tested versus Simulated Audience Sizes}\label{subsec:prototype-bound}
 
 The win-rate results in Tables~\ref{tab:audience-tiers} and~\ref{tab:breakeven} characterize the CCRMS design. They do not characterize the artifact as benchmarked.
 
-The prototype originally capped each content item at fifty holders; commit \texttt{2865ed0} removed the cap (Section~\ref{sec:limitations}, item~4). CCRMS usually wins only in the Huge and Mega tiers (Table~\ref{tab:audience-tiers}), which imply far more holders per item than any test exercised: 60 in unit tests and 2,000 in benchmarks, where reads and writes stayed constant and cost stayed within the charged weight (Section~\ref{subsec:benchmarks}). Behavior at these audience sizes is untested.
+The prototype originally capped each content item at fifty holders; commit \texttt{2865ed0} removed the cap (Section~\ref{sec:limitations}, item~4). CCRMS usually wins against centralized platforms only in the Huge and Mega tiers (Table~\ref{tab:audience-tiers}), which imply far more holders per item than any test exercised: 60 in unit tests and 2,000 in benchmarks, where reads and writes stayed constant and cost stayed within the charged weight (Section~\ref{subsec:benchmarks}). Behavior at these audience sizes is untested.
 
 What the current artifact supports does not depend on audience size: the three rights maps and the priority \texttt{check\_access} (Claim~1, Section~\ref{subsec:claims}); the fee assumptions used in the simulation; and the issuance-style XCM on local HRMP (Claim~2). The economic figures remain a design-level result under Appendix~\ref{app:monte-carlo} (Claim~3, Section~\ref{subsec:claims}).
 

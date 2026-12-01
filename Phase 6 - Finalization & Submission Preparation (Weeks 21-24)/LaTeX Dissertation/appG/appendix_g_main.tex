@@ -4,13 +4,14 @@
 %% Appendix G: Monte Carlo Simulation Parameters and Sensitivity
 %%
 %% Documents the full parameter set and sensitivity results for the
-%% Monte Carlo revenue simulation, after the secondary-sale rate
-%% correction (commit 52454ea). Includes stochastic parameters,
-%% platform parameters, eight-parameter sensitivity grid, CCRMS fee
-%% sweep, discovery sweep, fine-grained crossover buckets, Web3
-%% marketplace sensitivity, the prototype-as-built variant (no
-%% secondary stream), and reproduction commands. All sweep figures come
-%% from scripts/perf/monte-carlo-appendix-g.mjs.
+%% Monte Carlo revenue simulation as revised in November 2026: direct-to-
+%% fan comparator as the headline, prototype as built (no secondary
+%% stream) as the default run, sourced conversion rates, measured CCRMS
+%% fee. Includes stochastic and platform parameters, sensitivity grid,
+%% fee and discovery sweeps, fine-grained crossover buckets, Web3
+%% sensitivity, the variant with a secondary stream, the revision record
+%% and reproduction commands. Sweep figures come from
+%% scripts/perf/monte-carlo-appendix-g.mjs.
 %%
 %% Sections:
 %%   G.1 Stochastic and platform parameters
@@ -19,24 +20,25 @@
 %%   G.4 Discovery sweep
 %%   G.5 Fine-grained crossover buckets
 %%   G.6 Web3 marketplace sensitivity
-%%   G.7 Prototype as built (no secondary stream)
-%%   G.8 Reproduction
+%%   G.7 With a secondary-sale stream
+%%   G.8 Revisions
+%%   G.9 Reproduction
 %%
 %% External labels referenced:
 %%   sec:economic-results (Chapter 7), chap:results (Chapter 7),
 %%   tab:fees, tab:monte-carlo, tab:audience-tiers, tab:breakeven, tab:ci
 %%   (Chapter 7), sec:e-resale-royalties (Appendix E)
 %%
-%% Citations: binanceResearch2023, theBlock2024.
+%% Citations: binanceResearch2023, theBlock2024, patreonFees2025,
+%% substackFees2026, gumroadFees2026, buyMeACoffeeFees2026,
+%% bandcampFees2026, patreonConversion.
 %% ======================================================================
 
 \chapter{Monte Carlo Simulation Parameters and Sensitivity}\label{app:monte-carlo}
 
 This appendix documents the full parameter set and sensitivity results for the Monte Carlo revenue simulation described in Section~\ref{sec:economic-results}. The simulation is seeded (xoshiro128**, seed~42) and reproducible to every reported digit from the published repository (Node.js 22 or later).
 
-The headline run used 1,000 creators $\times$ 10,000 iterations. Creator attributes are redrawn in every iteration, so the simulation samples ten million independent creator-scenarios per platform rather than following 1,000 fixed creators. The sensitivity and sweep results below used 200 creators $\times$ 2,000 iterations with the same seed; on this smaller grid the baseline advantage reads 4.7\% against the 4.4\% of the headline run.
-
-\textbf{Correction.} An earlier version of the simulation set the secondary-sale rate to $\lambda = 0.1$. Because the sampler draws $-\ln(u)/\lambda$, that value gives a mean of 10, so about 90\% of draws reached the cap of 1.0 and the model assumed that roughly 95\% of each creator's audience made a secondary purchase every year. We corrected the rate to $\lambda = 10$ (mean about 0.1) in commit \texttt{52454ea}. Every figure in this dissertation uses the corrected value. The correction reduced the mean advantage of CCRMS over the centralized configuration from 16.8\% to 4.4\%.
+The headline run used 1,000 creators $\times$ 10,000 iterations. Creator attributes are redrawn in every iteration, so the simulation samples ten million independent creator-scenarios per platform rather than following 1,000 fixed creators. The headline run models the prototype as built: no platform has a secondary-sale stream, because \texttt{transfer\_\allowbreak ownership} pays creators no resale royalty (Appendix~\ref{sec:e-resale-royalties}). The sensitivity and sweep results below used 200 creators $\times$ 2,000 iterations with the same seed; on this smaller grid the baseline reads $-2.7\%$ against direct-to-fan platforms and $+9.7\%$ against centralized streaming, against $-2.4\%$ and $+9.3\%$ in the headline run.
 
 \section*{G.1 Stochastic and Platform Parameters}
 
@@ -45,94 +47,96 @@ Table~\ref{tab:mc-params-creator-app} documents the per-creator stochastic param
 \begin{table}[h]
 \centering
 \caption{Monte Carlo Stochastic Parameters (per creator, per iteration)}\label{tab:mc-params-creator-app}
-\begin{tabular}{@{}p{0.42\linewidth} p{0.52\linewidth}@{}}
+\begin{tabular}{@{}p{0.34\linewidth} p{0.60\linewidth}@{}}
 \toprule
 \textbf{Parameter} & \textbf{Distribution} \\
 \midrule
-Base audience     & Log-normal (median $1{,}000$, $\sigma = 2$) \\
-Content price     & Uniform (\$1--\$50) \\
-Subscription adoption & Beta ($\alpha = 2$, $\beta = 5$), mean $\approx 28.6\%$ \\
-PPV conversion    & Beta ($\alpha = 1$, $\beta = 10$), mean $\approx 9.1\%$ \\
-Secondary-sale probability & Exponential (rate $\lambda = 10$, mean $\approx 0.1$), capped at 1.0 \\
-Stream weights    & Subscription 50\%, PPV 30\%, secondary 20\% \\
+Base audience     & Log-normal (median $1{,}000$, $\sigma = 2$)* \\
+Content price     & Uniform (\$1--\$50)* \\
+Subscription adoption & Beta ($\alpha = 1.5$, $\beta = 98.5$), mean 1.5\%$^a$ \\
+PPV conversion    & Beta ($\alpha = 1.5$, $\beta = 98.5$), mean 1.5\%* \\
+Secondary-sale probability & Exponential (rate 100, mean 1\%), capped at 1; off in the headline run* \\
+Stream weights    & Subscription 50\%, PPV 30\%, secondary 20\%* \\
 Subscription period & 12 months \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+{\footnotesize $^a$~\citet{patreonConversion}: 0.005--2.5\% of a creator's off-platform audience become paying members. *~Modeling assumption; no published source. PPV conversion is set equal to subscription adoption for lack of a source.}
 
 Table~\ref{tab:mc-params-platform-app} documents the per-platform parameters drawn uniformly once per iteration.
 
 \begin{table}[h]
 \centering
 \caption{Monte Carlo Platform Parameters (drawn uniformly once per iteration)}\label{tab:mc-params-platform-app}
-\begin{tabular}{@{}p{0.20\linewidth} p{0.13\linewidth} p{0.18\linewidth} p{0.17\linewidth} p{0.13\linewidth}@{}}
+\begin{tabular}{@{}p{0.20\linewidth} p{0.13\linewidth} p{0.18\linewidth} p{0.17\linewidth} p{0.15\linewidth}@{}}
 \toprule
 \textbf{Platform} & \textbf{Fee} & \textbf{Discovery added} & \textbf{Monthly churn} & \textbf{Cost/tx} \\
 \midrule
-Centralized      & 30--45\% & +500--3,000* & 2--5\%*   & \$0.000* \\
-Web3 marketplace & 0--2.5\%$^a$ & +100--800*  & 5--10\%*  & \$0.005* \\
-Bridge-based$^b$ & 8--15\%  & +50--400   & 6--12\%  & \$0.020 \\
-CCRMS            & 1--5\%*  & +0--200*   & 4--8\%*   & \$0.001* \\
+Direct-to-fan    & 8--18\%$^a$ & +100--500* & 2--5\%*  & \$0.30$^a$ \\
+Centralized      & 30--45\% & +500--3,000* & 2--5\%*   & \$0* \\
+Web3 marketplace & 0--2.5\%$^b$ & +100--800*  & 5--10\%*  & \$0.005* \\
+Bridge-based$^c$ & 8--15\%  & +50--400   & 6--12\%  & \$0.020 \\
+CCRMS            & 1--5\%*  & +0--200*   & 4--8\%*   & \$0.004--0.009$^d$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-{\footnotesize $^a$~\citet{binanceResearch2023}; \citet{theBlock2024}. *~Modeling assumption; no published source. $^b$~Illustrative comparator: all parameters are assumptions; the fee range stands for bridge and swap fees plus slippage on a multi-hop route and is not drawn from a published fee schedule.}
+{\footnotesize $^a$~Platform fee 5--15\% \citep{buyMeACoffeeFees2026,patreonFees2025,substackFees2026,gumroadFees2026,bandcampFees2026} plus card processing of about 2.9\% + \$0.30 per payment \citep{patreonFees2025,gumroadFees2026}. $^b$~\citet{binanceResearch2023}; \citet{theBlock2024}. $^c$~Illustrative comparator: all parameters are assumptions; the fee range stands for bridge and swap fees plus slippage on a multi-hop route and is not drawn from a published fee schedule. $^d$~Measured fee of 0.004--0.009~UNIT per operation (Section~\ref{subsec:benchmarks}), valued at \$1 per UNIT. *~Modeling assumption; no published source.}
 
-The centralized fee range is drawn from the platform sources in Table~\ref{tab:fees}. The discovery, churn and per-transaction parameters for every platform are modeling assumptions. The CCRMS fee of 1--5\% is an allowance for protocol or treasury fees rather than a measured cost; Polkadot fees are not levied as a share of revenue, and the model charges CCRMS per-transaction costs separately.
+The direct-to-fan configuration stands for platforms where creators sell subscriptions and single items to their own audience: Buy Me a Coffee (5\%), Patreon (10\% for creators joining after 4 August 2025), Substack (10\%), Gumroad (10\% plus \$0.50 per sale) and Bandcamp (15\% of digital sales). These platforms do what CCRMS does, so they are the headline comparator. Gumroad's \$0.50 is left out of the per-transaction cost, so the comparator is, if anything, favorable to them. The centralized fee range is drawn from the platform sources in Table~\ref{tab:fees}. The discovery and churn parameters for every platform are modeling assumptions. The CCRMS fee of 1--5\% is an allowance for protocol or treasury fees rather than a measured cost; Polkadot fees are not levied as a share of revenue, and the model charges the measured per-transaction fee separately.
 
-The bridge-based configuration represents cross-chain distribution through third-party bridges such as Wormhole and LayerZero. Because its parameters are assumptions, its results are reported here rather than in Chapter~\ref{chap:results}, and the comparison with it is not an empirical result. With the headline settings, mean annual revenue per creator is \$16,183 (median \$2,058) and the central 95\% range of simulated total revenue is \$10.4M--\$26.8M. The CCRMS mean is 32.5\% higher, and CCRMS earns more in 74.3\% of scenarios, a margin that follows from the assumed fee ranges.
+The bridge-based configuration represents cross-chain distribution through third-party bridges such as Wormhole and LayerZero. Because its parameters are assumptions, its results are reported here rather than in Chapter~\ref{chap:results}, and the comparison with it is not an empirical result. With the headline settings, mean annual revenue per creator is \$1,189 (median \$144) and the central 95\% range of simulated total revenue is \$0.78M--\$1.95M. The CCRMS mean is 25.5\% higher, and CCRMS earns more in 70.9\% of scenarios, a margin that follows from the assumed fee ranges.
 
-Discovery is additive rather than multiplicative: a flat bonus of 500--3,000 followers matters substantially at 200 followers and marginally at 50,000. This assumption produces the audience-size crossover. With no discovery bonus on either platform, CCRMS earns more in 97.1\% of scenarios (Table~\ref{tab:discovery-sweep}); the crossover is therefore a consequence of the assumed discovery bonus, which has no published source, rather than an independent finding.
+Discovery is additive rather than multiplicative: a flat bonus of 500--3,000 followers matters substantially at 200 followers and marginally at 50,000. This assumption produces the audience-size crossover against centralized platforms. With no discovery bonus on either platform, CCRMS earns more in 98.2\% of scenarios (Table~\ref{tab:discovery-sweep}); the crossover is therefore a consequence of the assumed discovery bonus, which has no published source, rather than an independent finding.
 
-\section*{G.2 Eight-Parameter Sensitivity Grid}
+\section*{G.2 Sensitivity Grid}
 
-Table~\ref{tab:sensitivity-grid} varies each input parameter independently. Price has no effect because it multiplies every platform's revenue equally. The result is sensitive to the audience distribution and to the subscription period, which sets how long the higher assumed CCRMS churn compounds.
+Table~\ref{tab:sensitivity-grid} varies each input parameter independently. Against centralized platforms the result is sensitive to the audience distribution and to the subscription period, which sets how long the higher assumed CCRMS churn compounds; price has no effect, because it multiplies both platforms' revenue equally. Against direct-to-fan platforms price matters: the fixed \$0.30 card fee is a large share of a cheap payment, so CCRMS leads when prices are low and payments frequent.
 
 \begin{table}[h]
 \centering
 \caption{Sensitivity of CCRMS Advantage to Individual Parameter Changes}\label{tab:sensitivity-grid}
-\begin{tabular}{@{}p{0.40\linewidth} p{0.22\linewidth} p{0.30\linewidth}@{}}
+\begin{tabular}{@{}p{0.30\linewidth} p{0.18\linewidth} p{0.21\linewidth} p{0.21\linewidth}@{}}
 \toprule
-\textbf{Parameter varied} & \textbf{Range tested} & \textbf{Advantage over centralized} \\
+\textbf{Parameter varied} & \textbf{Range tested} & \textbf{vs direct-to-fan} & \textbf{vs centralized} \\
 \midrule
-Audience median         & 500 $\to$ 5,000      & $-10.8\%$ to $+21.9\%$ \\
-Audience $\sigma$       & 1.0 $\to$ 3.0        & $-34.1\%$ to $+24.4\%$ \\
-Content price floor     & \$0.50 $\to$ \$5     & $+4.7\%$ to $+4.6\%$ \\
-Content price ceiling   & \$20 $\to$ \$200     & $+4.6\%$ to $+4.7\%$ \\
-Subscription adoption $\alpha$ & 1 $\to$ 5    & $+9.3\%$ to $+0.5\%$ \\
-PPV conversion $\alpha$ & 0.5 $\to$ 3          & $+2.5\%$ to $+10.0\%$ \\
-Resale rate $\lambda$ (mean 0.2 $\to$ 0.02) & 5 $\to$ 50 & $+7.4\%$ to $+1.7\%$ \\
-Subscription period     & 1 $\to$ 24 months    & $+24.9\%$ to $-5.7\%$ \\
+Audience median         & 500 $\to$ 5,000      & $-5.1\%$ to $-0.6\%$ & $-6.5\%$ to $+27.8\%$ \\
+Audience $\sigma$       & 1.0 $\to$ 3.0        & $-10.3\%$ to $-0.7\%$ & $-31.1\%$ to $+30.0\%$ \\
+Content price floor     & \$0.50 $\to$ \$5     & $-2.7\%$ to $-3.0\%$ & $+9.7\%$ \\
+Content price ceiling   & \$20 $\to$ \$200     & $+3.8\%$ to $-5.8\%$ & $+9.5\%$ to $+9.8\%$ \\
+Subscription adoption $\alpha$ & 1 $\to$ 5    & $+0.1\%$ to $-9.9\%$ & $+12.2\%$ to $+0.8\%$ \\
+PPV conversion $\alpha$ & 0.5 $\to$ 3          & $-9.5\%$ to $+2.7\%$ & $+1.3\%$ to $+14.6\%$ \\
+Subscription period     & 1 $\to$ 24 months    & $+10.4\%$ to $-7.8\%$ & $+25.3\%$ to $+3.0\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section*{G.3 CCRMS Fee Sweep}
 
-Table~\ref{tab:fee-sweep} fixes the CCRMS fee at single values. The mean-revenue advantage disappears at a CCRMS fee of about 7\%, two percentage points above the top of the assumed 1--5\% range.
+Table~\ref{tab:fee-sweep} fixes the CCRMS fee at single values. Against centralized platforms the mean-revenue advantage disappears at a CCRMS fee of about 12\%. Against direct-to-fan platforms CCRMS trails at every fee tested, by 0.7\% even at 1\%.
 
 \begin{table}[h]
 \centering
 \caption{Sensitivity of CCRMS Advantage to Fee Assumption}\label{tab:fee-sweep}
-\begin{tabular}{@{}p{0.22\linewidth} p{0.35\linewidth} p{0.22\linewidth}@{}}
+\begin{tabular}{@{}p{0.20\linewidth} p{0.24\linewidth} p{0.24\linewidth} p{0.20\linewidth}@{}}
 \toprule
-\textbf{CCRMS fee} & \textbf{Advantage over centralized} & \textbf{Win rate} \\
+\textbf{CCRMS fee} & \textbf{vs direct-to-fan} & \textbf{vs centralized} & \textbf{Win rate vs centralized} \\
 \midrule
-1--5\% (baseline) & $+4.7\%$  & 20.6\% \\
-5\%               & $+2.5\%$  & 19.2\% \\
-6\%               & $+1.4\%$  & 18.5\% \\
-7\%               & $+0.3\%$  & 17.8\% \\
-8\%               & $-0.8\%$  & 17.2\% \\
-10\%              & $-2.9\%$  & 15.7\% \\
-15\%              & $-8.3\%$  & 12.1\% \\
+1--5\% (baseline) & $-2.7\%$ & $+9.7\%$ & 23.4\% \\
+1\%               & $-0.7\%$ & $+12.0\%$ & 24.7\% \\
+3\%               & $-2.7\%$ & $+9.7\%$ & 23.4\% \\
+5\%               & $-4.7\%$ & $+7.5\%$ & 22.1\% \\
+8\%               & $-7.7\%$ & $+4.1\%$ & 20.1\% \\
+10\%              & $-9.7\%$ & $+1.8\%$ & 18.7\% \\
+15\%              & $-14.7\%$ & $-3.9\%$ & 15.0\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section*{G.4 Discovery Sweep}
 
-Table~\ref{tab:discovery-sweep} scales the centralized discovery bonus. The advantage reverses at about 1.25 times the assumed value, so discovery is the most influential assumption in the model.
+Table~\ref{tab:discovery-sweep} scales the centralized discovery bonus. The advantage over centralized platforms disappears at about 1.5 times the assumed value, so discovery is the most influential assumption in that comparison.
 
 \begin{table}[h]
 \centering
@@ -141,38 +145,39 @@ Table~\ref{tab:discovery-sweep} scales the centralized discovery bonus. The adva
 \toprule
 \textbf{Centralized discovery} & \textbf{Advantage over centralized} & \textbf{Win rate} \\
 \midrule
-0$\times$ (no bonus)            & $+28.9\%$ & 97.1\% \\
-0.25$\times$ (+125--750)        & $+21.9\%$ & 49.3\% \\
-0.5$\times$ (+250--1,500)       & $+15.5\%$ & 32.5\% \\
-0.75$\times$ (+375--2,250)      & $+9.8\%$  & 25.0\% \\
-1$\times$ (+500--3,000, baseline) & $+4.7\%$ & 20.6\% \\
-1.5$\times$ (+750--4,500)       & $-4.4\%$  & 15.4\% \\
-2$\times$ (+1,000--6,000)       & $-11.9\%$ & 12.3\% \\
+0$\times$ (no bonus)            & $+35.2\%$ & 98.2\% \\
+0.25$\times$ (+125--750)        & $+27.8\%$ & 53.6\% \\
+0.5$\times$ (+250--1,500)       & $+21.1\%$ & 36.3\% \\
+0.75$\times$ (+375--2,250)      & $+15.1\%$ & 28.3\% \\
+1$\times$ (+500--3,000, baseline) & $+9.7\%$ & 23.4\% \\
+1.5$\times$ (+750--4,500)       & $+0.3\%$  & 17.6\% \\
+2$\times$ (+1,000--6,000)       & $-7.7\%$  & 14.1\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section*{G.5 Fine-Grained Crossover Buckets}
 
-Table~\ref{tab:crossover-fine} shows the audience-size transition at finer resolution. The 50\% win-rate crossover and the mean-revenue crossover both fall near 6,000 followers. Above 10,000 followers, CCRMS earns more in about three quarters or more of scenarios, rising to about 92\% at 50,000--100,000.
+Table~\ref{tab:crossover-fine} shows the audience-size transition at finer resolution. Against centralized platforms the 50\% win-rate crossover and the mean-revenue crossover both fall near 5,000 followers. Against direct-to-fan platforms the win rate passes 50\% near 4,000 followers, but mean revenue stays below the direct-to-fan configuration in every bucket: CCRMS wins more often than not for larger creators, by small margins, and loses by larger ones.
 
 \begin{table}[h]
 \centering
-\caption{Fine-Grained CCRMS Win Rate and Mean Advantage Near the Crossover Audience Size}\label{tab:crossover-fine}
-\begin{tabular}{@{}p{0.30\linewidth} p{0.28\linewidth} p{0.30\linewidth}@{}}
+\caption{Fine-Grained CCRMS Win Rate and Mean Advantage by Base Audience}\label{tab:crossover-fine}
+\begin{tabular}{@{}p{0.22\linewidth} p{0.16\linewidth} p{0.16\linewidth} p{0.16\linewidth} p{0.16\linewidth}@{}}
 \toprule
-\textbf{Base audience} & \textbf{Win rate vs centralized} & \textbf{Mean advantage} \\
+& \multicolumn{2}{l}{\textbf{vs direct-to-fan}} & \multicolumn{2}{l}{\textbf{vs centralized}} \\
+\textbf{Base audience} & \textbf{Win rate} & \textbf{Mean} & \textbf{Win rate} & \textbf{Mean} \\
 \midrule
-1,500--2,000    & 8.7\%  & $-32.8\%$ \\
-2,000--2,500    & 14.1\% & $-25.0\%$ \\
-3,000--3,500    & 25.8\% & $-14.7\%$ \\
-4,000--4,500    & 36.7\% & $-7.9\%$ \\
-5,000--6,000    & 48.6\% & $-1.7\%$ \\
-6,000--7,000    & 57.1\% & $+1.7\%$ \\
-8,000--9,000    & 68.5\% & $+7.1\%$ \\
-10,000--12,500  & 76.4\% & $+11.2\%$ \\
-20,000--30,000  & 86.6\% & $+19.1\%$ \\
-50,000--100,000 & 91.9\% & $+24.8\%$ \\
+500--750        & 18.3\% & $-22.2\%$ & 0.5\%  & $-59.7\%$ \\
+1,000--1,500    & 27.4\% & $-13.3\%$ & 5.8\%  & $-40.3\%$ \\
+2,000--2,500    & 39.3\% & $-8.1\%$  & 17.6\% & $-21.6\%$ \\
+3,000--3,500    & 45.7\% & $-5.4\%$  & 32.1\% & $-10.6\%$ \\
+4,000--4,500    & 50.5\% & $-4.4\%$  & 46.2\% & $-3.2\%$ \\
+5,000--6,000    & 52.8\% & $-3.5\%$  & 59.6\% & $+3.0\%$ \\
+8,000--9,000    & 55.6\% & $-2.5\%$  & 77.7\% & $+11.9\%$ \\
+10,000--12,500  & 57.7\% & $-1.8\%$  & 84.2\% & $+16.5\%$ \\
+20,000--30,000  & 59.8\% & $-1.1\%$  & 91.7\% & $+25.4\%$ \\
+50,000--100,000 & 62.2\% & $-0.4\%$  & 95.2\% & $+30.5\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -188,32 +193,38 @@ Table~\ref{tab:web3-sensitivity} varies the unsourced Web3 marketplace parameter
 \toprule
 \textbf{Web3 parameter changed} & \textbf{CCRMS vs Web3 (mean)} & \textbf{CCRMS win rate} \\
 \midrule
-Baseline (fee 0--2.5\%, discovery +100--800, churn 5--10\%, \$0.005/tx) & +4.6\% & 29.1\% \\
-Discovery +0--200 (same as CCRMS) & +9.4\% & 68.1\% \\
-Discovery doubled (+200--1,600) & $-$1.0\% & 17.3\% \\
-Churn 4--8\% (same as CCRMS) & $-$6.0\% & 13.8\% \\
-Churn 8--15\% & +33.9\% & 57.3\% \\
-Cost/tx \$0.001 (same as CCRMS) & +4.5\% & 28.8\% \\
-All non-fee dynamics same as CCRMS & $-$1.8\% & 45.6\% \\
+Baseline (fee 0--2.5\%, discovery +100--800, churn 5--10\%, \$0.005/tx) & +1.7\% & 23.9\% \\
+Discovery +0--200 (same as CCRMS) & +6.4\% & 63.2\% \\
+Discovery doubled (+200--1,600) & $-$3.7\% & 13.6\% \\
+Churn 4--8\% (same as CCRMS) & $-$6.0\% & 11.8\% \\
+Churn 8--15\% & +21.1\% & 47.9\% \\
+Cost/tx \$0.004--0.009 (same as CCRMS) & +1.7\% & 23.9\% \\
+All non-fee dynamics same as CCRMS & $-$1.7\% & 43.7\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Across these cases, CCRMS ranges from $-$6.0\% to +33.9\% relative to Web3 marketplaces, and the sign depends mainly on the assumed churn difference, which has no published source. With identical non-fee dynamics, the fee difference alone leaves CCRMS 1.8\% behind. The comparison is therefore undetermined within the assumption uncertainty.
+Across these cases, CCRMS ranges from $-$6.0\% to +21.1\% relative to Web3 marketplaces, and the sign depends mainly on the assumed churn difference, which has no published source. With identical non-fee dynamics, the fee difference alone leaves CCRMS 1.7\% behind. The comparison is therefore undetermined within the assumption uncertainty.
 
-\section*{G.7 Prototype as Built (No Secondary Stream)}
+\section*{G.7 With a Secondary-Sale Stream}
 
-The model credits creators on every platform with a secondary-sale stream (20\% weight). The prototype's \texttt{transfer\_ownership} pays creators no resale royalty (Appendix~\ref{sec:e-resale-royalties}), and centralized streaming platforms have no resale market. Removing the stream for all platforms gives the configuration closest to the prototype as built. With the headline settings, the CCRMS mean advantage over the centralized configuration falls to 0.6\% and its win rate to 18.1\%; the 50\% win-rate crossover rises to about 7,000 followers; and the advantage disappears at a fixed CCRMS fee of 5\% ($-1.2\%$) or at about 1.1 times the assumed centralized discovery bonus. Against Web3 marketplaces, CCRMS is 6.9\% ahead on the mean. The full sweep results are in \texttt{results/\allowbreak monte-carlo-\allowbreak appendix-g-\allowbreak no-secondary.json}.
+Crediting every platform with resale income at the same rate (20\% stream weight) gives the model before the prototype's missing resale royalty is taken into account. CCRMS is then 0.9\% ahead of direct-to-fan platforms on the mean (win rate 36.4\%) and 12.4\% ahead of centralized platforms (25.4\%). On the sweep grid, the mean advantage over direct-to-fan platforms turns positive near 6,000 followers and over centralized platforms near 4,500; against centralized platforms it disappears at a CCRMS fee of about 14\% or about 1.7 times the assumed discovery bonus. The full results are in \texttt{results/\allowbreak monte-carlo-\allowbreak appendix-g-\allowbreak with-secondary.json}.
 
-\section*{G.8 Reproduction}
+\section*{G.8 Revisions}
+
+\textbf{Correction (commit \texttt{52454ea}).} An earlier version set the secondary-sale rate to $\lambda = 0.1$. Because the sampler draws $-\ln(u)/\lambda$, that value gives a mean of 10, so about 90\% of draws reached the cap of 1.0 and the model assumed that roughly 95\% of each creator's audience made a secondary purchase every year. The correction reduced the mean advantage of CCRMS over the centralized configuration from 16.8\% to 4.4\%.
+
+\textbf{Revision of November 2026.} Four changes followed review of the October model, which reported a 4.4\% advantage over centralized platforms and a crossover near 6,000 followers. (1) Direct-to-fan platforms became the headline comparator, because they, not streaming services, are the realistic alternative for a creator selling to their own audience. (2) The prototype as built (no secondary stream) became the headline run. (3) Subscription adoption, previously Beta(2,~5) with mean 28.6\% and no source, was set from \citet{patreonConversion}; PPV conversion and the resale rate were lowered to the same order. (4) The CCRMS per-transaction cost became the measured fee. Changes (2) and (3) together raise the advantage over centralized platforms, because subscriptions, where the assumed higher CCRMS churn costs most, now carry a smaller share of revenue.
+
+\section*{G.9 Reproduction}
 
 From \texttt{scripts/perf/} in the repository:
 
 {\raggedright
 \begin{itemize}
 \item \texttt{node} \texttt{monte-carlo-\allowbreak revenue.mjs} reproduces the headline results (Tables~\ref{tab:monte-carlo}, \ref{tab:audience-tiers}, \ref{tab:breakeven} and~\ref{tab:ci}) and the sensitivity grid in Table~\ref{tab:sensitivity-grid}.
-\item \texttt{node} \texttt{monte-carlo-\allowbreak revenue.mjs} \texttt{-{}-no-secondary} reproduces the prototype-as-built headline figures in Section~G.7.
-\item \texttt{node} \texttt{monte-carlo-\allowbreak appendix-g.mjs} reproduces Tables~\ref{tab:fee-sweep} to~\ref{tab:web3-sensitivity}; adding \texttt{-{}-no-secondary} reproduces the Section~G.7 sweeps.
+\item \texttt{node} \texttt{monte-carlo-\allowbreak revenue.mjs} \texttt{-{}-with-secondary} reproduces the headline figures in Section~G.7.
+\item \texttt{node} \texttt{monte-carlo-\allowbreak appendix-g.mjs} reproduces Tables~\ref{tab:fee-sweep} to~\ref{tab:web3-sensitivity}; adding \texttt{-{}-with-secondary} reproduces the Section~G.7 sweeps.
 \end{itemize}
 }
 

@@ -69,7 +69,7 @@ We make three contributions, described in detail in Section~\ref{sec:summary-of-
 
 \item \textbf{A feasibility result for a cross-chain unified rights record.} A single FRAME pallet with a priority-ordered access check across three storage maps encodes subscription, pay-per-view, and permanent ownership as native modes of a single record. Other parachains can acquire it via XCM and verify it by storage proof against CCRMS state, with the state proven through the relay chain. This addresses gap G7 (Chapter~\ref{chap:background}).
 
-\item \textbf{Quantified decentralization--latency and revenue trade-offs.} The performance cost of decentralization is measured directly: CCRMS has about 60--75 times lower throughput than a centralized baseline, and an operation takes one or two 6~s blocks rather than under a millisecond. The creator-revenue advantage is small and conditional: in simulation, CCRMS out-earns centralized platforms in most scenarios only for creators above approximately 6,000 followers (the 50\% win-rate point); below 2,000 followers, its win rate falls below one in ten (8.7\% at 1,500--2,000; Table~\ref{tab:crossover-fine}).
+\item \textbf{Quantified decentralization--latency and revenue trade-offs.} The performance cost of decentralization is measured directly: CCRMS has about 60--75 times lower throughput than a centralized baseline, and an operation takes one or two 6~s blocks rather than under a millisecond. The creator-revenue case is conditional: in simulation, CCRMS out-earns streaming platforms in most scenarios only above about 5,000 followers (Table~\ref{tab:crossover-fine}), and earns 2.4\% less than direct-to-fan platforms.
 
 \item \textbf{A cross-chain rights artifact demonstrating XCM sufficiency.} The CCRMS parachain (three FRAME pallets, an EVM precompile, and benchmarking and simulation scripts) shows that the standard three-instruction XCM sequence, available since v3, is sufficient for authenticated, issuance-style cross-chain rights operations without custom protocol extensions. The artifact is licensed under the MIT license.
 
@@ -79,7 +79,7 @@ We make three contributions, described in detail in Section~\ref{sec:summary-of-
 
 This section records what the dissertation demonstrates, what it deliberately does not claim, and the operational constraints that govern how the results should be interpreted.
 
-The research question concerns heterogeneous blockchain networks. The evaluation focuses on Polkadot parachains, which are distinct runtimes that share a relay chain, and on a Snowbridge path from Ethereum to AssetHub that did not reach the rights pallet. Claims about chains outside Polkadot are therefore limited to forward-compatibility.
+The research question concerns heterogeneous blockchain networks. The evaluation focuses on Polkadot parachains, which are distinct runtimes that share a relay chain, and on a Snowbridge path from Ethereum to AssetHub, extended to the rights pallet only in simulation. Claims about chains outside Polkadot are therefore limited to forward-compatibility.
 
 \subsection{Claims}\label{subsec:claims}
 
@@ -91,7 +91,7 @@ The following results are demonstrated only within the operational scope of Sect
 
 \item \textbf{Standard XCM instructions suffice for rights issuance.} The sequence \texttt{WithdrawAsset}~$\to$ \texttt{BuyExecution}~$\to$ \texttt{Transact} is sufficient for issuance-style cross-parachain rights operations with payer--beneficiary decoupling in a local HRMP topology. No custom XCM extensions are required. The runtime executes XCM~v5; the first benchmark message was V3-encoded, and the client pallet sends the current version (Section~\ref{subsec:xcm-flows}). After the Finding~B authorization fix, cross-chain transfer of existing ownership works when the owner signs on the sending chain and holds the right through their derived account. We tested this only in the xcm-simulator (Sections~\ref{subsec:security-audit} and~\ref{subsec:sq4-security-authorization}); we do not claim a complete cross-chain secondary market.
 
-\item \textbf{Audience-conditional revenue advantage.} Under the assumptions documented in Appendix~\ref{app:monte-carlo}, CCRMS yields higher creator revenue after fees than centralized platforms in most simulated scenarios once a creator's audience exceeds about 6,000 followers. The mean advantage is small (4.4\%) and disappears under modest changes to the fee or discovery assumptions. This is a design-level simulation result, not a measurement of the deployed prototype.
+\item \textbf{Audience-conditional revenue advantage over streaming platforms only.} Under the assumptions documented in Appendix~\ref{app:monte-carlo}, CCRMS yields higher creator revenue after fees than streaming platforms in most simulated scenarios above about 5,000 followers, but not more than direct-to-fan platforms such as Patreon. This is a design-level simulation result, not a measurement of the deployed prototype.
 
 \item In the Zombienet topology described in Section~\ref{subsec:operational-limitations}, the prototype met eight of eleven KPI targets in Table~\ref{tab:kpi-results} in every measurement; KPIs~2 and~6 were met at the median, and KPI~9 only as an author-audit interpretation (Section~\ref{sec:chapter-7-summary}). Those figures characterize the test environment.
 
@@ -117,7 +117,7 @@ The dissertation does not claim, assert, or imply:
 
 \item \textbf{We measure performance on a local development network.} The prototype runs in a local Zombienet network (a tool for simulating multi-chain Polkadot environments) with two relay-chain validators and single-collator parachains. Production relay chains have hundreds of validators, real-world network latency, and competing parachains, so the throughput, latency, and reliability figures in Chapter~\ref{chap:results} are \textbf{upper bounds for the test environment}, not deployment forecasts (Section~\ref{sec:limitations}).
 
-\item \textbf{Our Snowbridge integration is local and stops at AssetHub.} We transferred ETH twice from a local Ethereum chain to a local AssetHub parachain; we did not use a public testnet or mainnet. The path from Ethereum to a CCRMS rights operation has not been tested end-to-end. The integration demonstrates architectural feasibility, not production validation.
+\item \textbf{Our Snowbridge integration is local.} We transferred ETH twice from a local Ethereum chain to a local AssetHub parachain; we did not use a public testnet or mainnet. Paying for a CCRMS rights operation with bridged Ether was tested in the xcm-simulator, not through the bridge. The integration demonstrates architectural feasibility, not production validation.
 
 \item \textbf{We have not commissioned any third-party audit, security review, or independent benchmarking.} A single author conducted the implementation, test design, measurements, and interpretation (Section~\ref{sec:limitations}). Production deployment would require third-party validation first.
 
