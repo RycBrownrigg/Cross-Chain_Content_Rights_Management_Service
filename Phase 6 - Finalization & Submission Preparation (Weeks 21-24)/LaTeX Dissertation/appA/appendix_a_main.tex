@@ -3,7 +3,7 @@
 %%
 %% Appendix A: Implementation Challenge Narratives
 %%
-%% Expanded narratives for the nine technical challenges summarized in
+%% Expanded narratives for the ten technical challenges summarized in
 %% Table 5.3. Each section follows a Challenge / Response / Lesson
 %% structure. The narratives cover: the pivot from the frozen RMRK 2.0
 %% pallets to direct use of pallet-nfts; the pivot from a contract-first
@@ -33,7 +33,7 @@
 
 \chapter{Implementation Challenge Narratives}\label{app:challenges}
 
-The nine challenges summarized in Table~\ref{tab:challenges} are presented here in full detail with Challenge, Response, and Lesson for each.
+The ten challenges summarized in Table~\ref{tab:challenges} are presented here in full detail with Challenge, Response, and Lesson for each.
 
 \section{The Pivot from RMRK 2.0 to \texttt{pallet-nfts}}\label{sec:rmrk-to-pallet-nfts}
 
@@ -106,3 +106,12 @@ The nine challenges summarized in Table~\ref{tab:challenges} are presented here 
 \textbf{Response.} Because our pallet-first architecture (Appendix~\ref{sec:contract-first-pivot}) centers business logic in a FRAME pallet rather than in ink! contracts, the discontinuation has minimal practical impact. The ink! code in \texttt{contracts/rights\_manager} was a non-load-bearing wrapper; we removed it in commit \texttt{1ea3f36} rather than migrate it (Appendix~\ref{sec:e-contract-migration}).
 
 \textbf{Lesson.} Architectural decisions that minimize dependence on any single non-essential component provide advantages during ecosystem-wide changes.
+
+\section{The Local Bridge Run to CCRMS}\label{sec:a-bridge-run}
+
+\textbf{Challenge.} The first two attempts to send Ether from the local Ethereum chain to CCRMS (1--2 December 2026) did not deliver it, although the Gateway accepted both transactions. Three separate faults were involved. CCRMS stalled at block~3 because the relay chain had two validators for three parachains, so no backing group was assigned to CCRMS. The beacon relay could not complete its initial sync: the beacon state service had been started after the first finalization and never served the block-root proof for the checkpoint slot (slot~64), so the relay exited after three minutes and the Bridge Hub light client never advanced. On the second attempt the relay synced, but Lodestar stopped producing blocks after the host paused it: with no peers, it treated itself as out of sync and waited indefinitely. A fourth, minor fault was that \texttt{cast} priced the Gateway transaction from a base fee of a few wei, below Geth's minimum tip, so it waited in the pool.
+
+\textbf{Response.} We added a third relay-chain validator, started the state service before finalization, ran the beacon relay under a loop that restarts it, ran Lodestar with \texttt{-{}-sync.isSingleNode} and kept the host awake, and sent the transaction with an explicit gas price. The third attempt (3 December) delivered the Ether in about 16 minutes and paid for a view pack (Table~\ref{tab:snowbridge-path}). The procedure and all fixes are in \texttt{docs/\allowbreak ETHER\_PAYMENT\_E2E.md} and \texttt{scripts/\allowbreak snowbridge-full-setup.sh}.
+
+\textbf{Lesson.} None of the faults was in CCRMS; each was in how the local bridge was assembled. A local bridge is a chain of independent processes, and a run succeeds only if they start in the right order and every one stays live until the message is delivered.
+

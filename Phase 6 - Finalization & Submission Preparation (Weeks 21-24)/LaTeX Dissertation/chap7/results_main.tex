@@ -279,10 +279,10 @@ Two practical points follow. Blocks that are not yet finalized can be discarded 
 
 \subsection{Snowbridge End-to-End Bridge}\label{subsec:snowbridge-bridge}
 
-We bridged two 1~ETH transactions from the local Ethereum network to AssetHub via Snowbridge (three parachains, Geth, Lodestar, 16 Gateway contracts, two relayers). Both succeeded; the destination account held 22~ETH on AssetHub (20 pre-minted, 2 bridged). Table~\ref{tab:snowbridge-path} provides the message pathway.
+We ran the local Snowbridge stack (three parachains, Geth, Lodestar, 16 Gateway contracts, two relayers) twice. In March, two 1~ETH transfers reached AssetHub. In December, 0.1~ETH sent to CCRMS arrived about 16 minutes later and paid for five views (Table~\ref{tab:snowbridge-path}).
 
 \begin{longtable}{@{}L{0.06\linewidth} L{0.20\linewidth} L{0.68\linewidth}@{}}
-\caption{Snowbridge End-to-End Message Path (ETH Transfers to AssetHub; CCRMS Not Exercised)}\label{tab:snowbridge-path}\\
+\caption{Snowbridge End-to-End Message Path (December 2026 Run: Ether to a CCRMS Purchase)}\label{tab:snowbridge-path}\\
 \toprule
 \textbf{Step} & \textbf{Component} & \textbf{Action} \\
 \midrule
@@ -301,17 +301,19 @@ We bridged two 1~ETH transactions from the local Ethereum network to AssetHub vi
 \bottomrule
 \endlastfoot
 
-1 & Geth & Transaction \texttt{Gateway.sendToken(1 ETH, Alice)} included in block 5157 \\
-2 & Lodestar & Block finalized at epoch $\geq$ 162 \\
-3 & Beacon Relay & Generated inclusion proof, submitted beacon header update \\
-4 & Bridge Hub & \texttt{ethereumBeaconClient.submit(...)} verified BLS signatures, advanced \texttt{latestFinalizedBlockRoot} \\
-5 & Execution Relay & Generated receipt + execution + ancestry proof, submitted message bundle \\
-6 & Bridge Hub & \texttt{ethereumInboundQueue.submit(...)} verified the proof against the verified beacon state root \\
-7 & Bridge Hub $\to$ AssetHub & XCM message dispatched via HRMP \\
-8 & AssetHub & \texttt{foreignAssets.mint(Ether, Alice, 1 ETH)} succeeded \\
+1 & Geth & \texttt{Gateway.sendToken} (0.1~ETH to para~100) included in block 216 (11:27:53) \\
+2 & Lodestar & Block finalized (finalized checkpoint at slot 224) \\
+3 & Beacon relay & Submitted beacon header updates; Bridge Hub's light client advanced to slot 224 \\
+4 & Execution relay & Generated receipt, execution and ancestry proofs; submitted the message (nonce~1) \\
+5 & Bridge Hub & \texttt{ethereumInboundQueue.submit} verified the proof; message executed (11:44:14) \\
+6 & Bridge Hub $\to$ AssetHub & XCM message dispatched via HRMP \\
+7 & AssetHub $\to$ CCRMS & \texttt{DepositReserveAsset}: Ether plus the relay-token destination fee \\
+8 & CCRMS & Reserve accepted from AssetHub; 0.1~ETH credited in \texttt{ForeignAssets} \\
+9 & CCRMS & \texttt{polkadotXcm.execute}: 0.0051~ETH exchanged for 5.1~UNIT (\texttt{ExchangeAsset}) \\
+10 & CCRMS & \texttt{purchase\_views}: five-view pack bought with that UNIT \\
 \end{longtable}
 
-CCRMS was not on the path; the result confirms the local pipeline and the location-converter configuration for the CCRMS runtime. The final hop, paying for a CCRMS operation with bridged Ether, passes xcm-simulator tests (Section~\ref{subsec:snowbridge}) but has not run through the bridge; integration challenges are in Appendix~\ref{app:challenges}.
+The run exercised the CCRMS reserve, asset and exchange configuration (Section~\ref{subsec:snowbridge}) on a real bridge message, after xcm-simulator tests; transaction fees were paid in UNIT, and two earlier attempts failed in the local relayer setup (Appendix~\ref{sec:e-bridged-payment}). Integration challenges are in Appendix~\ref{app:challenges}.
 
 \subsection{Comparative Analysis vs.\ Centralized Baseline}\label{subsec:comparative-analysis}
 

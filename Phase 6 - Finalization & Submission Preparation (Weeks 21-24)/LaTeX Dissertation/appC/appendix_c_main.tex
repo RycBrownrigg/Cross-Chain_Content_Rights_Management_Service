@@ -99,26 +99,35 @@ ReportTransactStatus { destination: Para B, query_id }
 
 \section{Repository Directory Layout}\label{sec:workspace-layout}
 
-The CCRMS parachain repository follows the standard Polkadot SDK template structure:
+The CCRMS repository (\texttt{RycBrownrigg/\allowbreak content-rights-parachain}, MIT licence) started from the Polkadot SDK parachain template. Its main directories and files are:
 
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize,frame=single,numbers=none]
 content-rights-parachain/
 |-- pallets/
-|   |-- content-rights/         # Core business logic and tests
-|   |-- rights-client/          # Sending-side XCM client (Para B)
-|   `-- rights-verifier/        # Cross-chain Merkle proof verification
+|   |-- content-rights/     # rights record: lib.rs, types.rs, tests.rs,
+|   |                       #   mock.rs, benchmarking.rs, weights.rs
+|   |-- rights-client/      # sending-side XCM client (Para B)
+|   `-- rights-verifier/    # cross-chain storage-proof verification
 |-- primitives/
-|   `-- ether-payment/          # XCM types for paying with bridged Ether
-|-- runtime/
-|   `-- src/
-|       |-- lib.rs              # Runtime composition
-|       |-- configs/            # Pallet configurations and XCM
-|       `-- precompiles.rs      # Custom EVM precompile
-|-- integration-tests/          # xcm-simulator scenario tests
-|-- node/                       # Collator binary
-|-- scripts/                    # Benchmarking, testing, deployment
-|-- zombienet/, zombienet*.toml # Local network configurations
-`-- docs/                       # Setup and integration documentation
+|   `-- ether-payment/      # XCM types for paying with bridged Ether
+|-- runtime/src/
+|   |-- lib.rs              # runtime composition and pallet indices
+|   |-- configs/            # mod.rs (pallets), xcm_config.rs (XCM)
+|   |-- precompiles.rs      # read-only EVM precompile
+|   |-- apis.rs             # runtime APIs
+|   |-- benchmarks.rs, weights/
+|   `-- genesis_config_presets.rs
+|-- node/                   # collator binary
+|-- integration-tests/src/  # xcm-simulator: relay, ParaA, ParaB, AssetHub
+|-- scripts/                # network setup, end-to-end tests, Snowbridge
+|   `-- perf/               # measurement scripts and Monte Carlo
+|       `-- results/        # committed measurement results (JSON, CSV)
+|-- docs/                   # Snowbridge setup, session log, Ether run
+|-- zombienet*.toml         # local network configurations
+|-- polkadot-sdk/           # git submodule: pinned Polkadot SDK
+|-- zombienet/              # git submodule: Zombienet
+|-- Cargo.toml, Cargo.lock  # workspace and pinned dependencies
+`-- README.md, SETUP_INSTRUCTIONS.md, LICENSE
 \end{lstlisting}
 
 \section{Dispatchable Extrinsics Reference}\label{sec:extrinsics-reference}

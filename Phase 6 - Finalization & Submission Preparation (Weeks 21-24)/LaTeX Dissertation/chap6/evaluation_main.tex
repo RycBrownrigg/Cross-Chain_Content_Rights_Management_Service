@@ -132,7 +132,7 @@ We organize testing into four layers, each executed at the lowest applicable lev
 };
 \node[layer, fill=blue!18, above=3pt of l1] (l2) {
     \textbf{Layer 2: XCM Simulator}\\
-    {\footnotesize In-process two-parachain dispatch via \texttt{xcm-simulator} (20 scenario tests); no Zombienet required.
+    {\footnotesize In-process relay and three-parachain dispatch via \texttt{xcm-simulator} (20 scenario tests); no Zombienet required.
      Isolates XCM message construction and configuration failures from block-timing and network conditions.}
 };
 \node[layer, fill=orange!18, above=3pt of l2] (l3) {
@@ -146,7 +146,7 @@ We organize testing into four layers, each executed at the lowest applicable lev
     \textbf{Layer 4: Snowbridge End-to-End}\\
     {\footnotesize Full bridge stack: 3 parachains, Geth v1.17.1, Lodestar v1.35.0, 16 Gateway contracts,
      beacon and execution relayers; $\approx$40\,min beacon synchronization.
-     Validates the complete Ethereum-to-Polkadot bridge pathway; run infrequently.}
+     Validates the Ethereum-to-CCRMS bridge pathway; run infrequently.}
 };
 \end{tikzpicture}
 \caption{Four-layer testing architecture (Layer~1 at base: fastest and most granular, run on every commit; Layer~4 at apex: broadest scope, run infrequently). Each layer tests what lower layers cannot: unit tests isolate individual extrinsic logic; the XCM simulator isolates message-construction failures; Zombienet provides definitive wall-clock performance evidence; Snowbridge validates the complete Ethereum bridge pathway.}
@@ -318,7 +318,7 @@ The target values and measurement sources for each KPI are defined in Table~\ref
 \endlastfoot
 
 Machine & macOS Tahoe 26.5.2, Apple Silicon \\
-Relay chain & Rococo-local, 2 validators (alice, bob) \\
+Relay chain & Rococo-local, 2 validators (alice, bob); 3 in Snowbridge tests (with charlie) \\
 Parachain A & Content Rights (parachain 100), 1 collator \\
 Parachain B & Consumer chain (parachain 200), 1 collator \\
 Bridge Hub & Parachain 1013 (Snowbridge tests only) \\

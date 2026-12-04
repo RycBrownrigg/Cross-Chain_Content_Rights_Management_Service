@@ -79,7 +79,7 @@ We make three contributions, described in detail in Section~\ref{sec:summary-of-
 
 This section records what the dissertation demonstrates, what it deliberately does not claim, and the operational constraints that govern how the results should be interpreted.
 
-The research question concerns heterogeneous blockchain networks. The evaluation focuses on Polkadot parachains, which are distinct runtimes that share a relay chain, and on a Snowbridge path from Ethereum to AssetHub, extended to the rights pallet only in simulation. Claims about chains outside Polkadot are therefore limited to forward-compatibility.
+The research question concerns heterogeneous blockchain networks. The evaluation focuses on Polkadot parachains, which are distinct runtimes that share a relay chain, and on a Snowbridge path from Ethereum to AssetHub, extended through to a rights purchase on CCRMS. Claims about chains outside Polkadot are therefore limited to forward-compatibility.
 
 \subsection{Claims}\label{subsec:claims}
 
@@ -117,7 +117,7 @@ The dissertation does not claim, assert, or imply:
 
 \item \textbf{We measure performance on a local development network.} The prototype runs in a local Zombienet network (a tool for simulating multi-chain Polkadot environments) with two relay-chain validators and single-collator parachains. Production relay chains have hundreds of validators, real-world network latency, and competing parachains, so the throughput, latency, and reliability figures in Chapter~\ref{chap:results} are \textbf{upper bounds for the test environment}, not deployment forecasts (Section~\ref{sec:limitations}).
 
-\item \textbf{Our Snowbridge integration is local.} We transferred ETH twice from a local Ethereum chain to a local AssetHub parachain; we did not use a public testnet or mainnet. Paying for a CCRMS rights operation with bridged Ether was tested in the xcm-simulator, not through the bridge. The integration demonstrates architectural feasibility, not production validation.
+\item \textbf{Our Snowbridge integration is local.} We bridged Ether from a local Ethereum chain to local parachains; we did not use a public testnet or mainnet. One live run paid for a CCRMS rights operation with bridged Ether; transaction fees were paid in UNIT. The integration demonstrates architectural feasibility, not production validation.
 
 \item \textbf{We have not commissioned any third-party audit, security review, or independent benchmarking.} A single author conducted the implementation, test design, measurements, and interpretation (Section~\ref{sec:limitations}). Production deployment would require third-party validation first.
 

@@ -30,6 +30,8 @@
 
 \chapter{Security and Coverage Findings}\label{app:security}
 
+The review covered the three pallets and the runtime configuration. It predates, and so does not cover, the XCM configuration added in November 2026 for paying with bridged Ether (Appendix~\ref{sec:e-bridged-payment}), which adds trust assumptions of its own: AssetHub is trusted as the reserve for Ethereum assets and for the relay token, which the template runtime uses as its native token, and the exchange account sells UNIT at a fixed rate.
+
 \section[Finding B: Authorization Gap]{Finding B: Authorization Gap in \texttt{xcm\_transfer\_ownership}}\label{sec:d-finding-b}
 
 The original implementation performed only \texttt{ensure\_signed(origin)} and then looked up \texttt{Ownership[content\_id, from]}, burned the seller's NFT, and minted a new one for \texttt{to}. No check confirmed that the dispatch caller had any relationship to the \texttt{from} account, so any signed account could call the extrinsic with arbitrary \texttt{from} and \texttt{to} arguments and transfer ownership from any user to itself.

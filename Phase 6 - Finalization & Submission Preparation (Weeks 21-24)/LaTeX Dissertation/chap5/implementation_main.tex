@@ -8,7 +8,7 @@
 %% royalty mechanics, ink! wrapper, EVM precompile) are documented in
 %% Appendix C. This chapter covers the pallet architecture at a summary
 %% level, the XCM and Snowbridge cross-chain integration in full, and
-%% the nine technical challenges that shaped the final design.
+%% the ten technical challenges that shaped the final design.
 %%
 %% Sections:
 %% 5.1 Pallet Implementation and Interfaces (summary)
@@ -95,7 +95,7 @@ The core challenge in cross-chain integration is enabling remote parachains to a
 
 Cross-chain operations use XCM to enable remote parachains to acquire content rights. The runtime's XCM executor implements XCM~v5, the current version in the SDK (the configuration imports \texttt{xcm::latest} and advertises \texttt{CurrentXcmVersion}). The first benchmark sent a V3-encoded message, which \texttt{pallet-xcm} converted to the current version before delivery (Appendix~\ref{sec:xcm-message-structure}); \texttt{pallet-rights-client} builds its program in the current version. The three instructions it uses, \texttt{WithdrawAsset}, \texttt{BuyExecution}, and \texttt{Transact}, exist in every version since v3, so the sufficiency result concerns this standard instruction subset rather than an older protocol version. The pallet exposes five XCM extrinsics: \texttt{xcm\_subscribe}, \texttt{xcm\_renew\_subscription}, \texttt{xcm\_purchase\_views}, \texttt{xcm\_purchase\_ownership}, and \texttt{xcm\_transfer\_ownership} (callable locally only after Finding~B remediation; see Appendix~\ref{app:security}). Each separates the dispatch origin (\textbf{payer}) from the \textbf{beneficiary} of the rights record: when a remote parachain sends a \texttt{Transact} message, the origin is the remote parachain's sovereign account, but the rights record is issued to a distinct \texttt{beneficiary} account representing the end user on the remote chain.
 
-The runtime's XCM configuration follows the standard Cumulus pattern, with one customization: the \texttt{LocationToAccountId} chain adds the \texttt{HashedDescription} converter (with \texttt{DescribeFamily<\allowbreak DescribeAllTerminal>}) for users on sibling chains and the \texttt{External\allowbreak Consensus\allowbreak Locations\allowbreak ConverterFor} converter for Ethereum locations of the form \texttt{GlobalConsensus(Ethereum)} $\to$ \texttt{AccountKey20(0x...)}. This is required for Snowbridge (Section~\ref{subsec:snowbridge}); the Ethereum-to-CCRMS payment is simulator-tested but has not run through the bridge.
+The runtime's XCM configuration follows the standard Cumulus pattern, with one customization: the \texttt{LocationToAccountId} chain adds the \texttt{HashedDescription} converter (with \texttt{DescribeFamily<\allowbreak DescribeAllTerminal>}) for users on sibling chains and the \texttt{External\allowbreak Consensus\allowbreak Locations\allowbreak ConverterFor} converter for Ethereum locations of the form \texttt{GlobalConsensus(Ethereum)} $\to$ \texttt{AccountKey20(0x...)}. This is required for Snowbridge (Section~\ref{subsec:snowbridge}); one live run carried Ether from Ethereum to a paid CCRMS rights operation.
 
 The core of each XCM rights operation is the three-instruction sequence \texttt{WithdrawAsset}, \texttt{BuyExecution}, and \texttt{Transact}, which suffices because rights operations are stateful side effects rather than asset transfers. On the sending chain, \texttt{pallet-rights-client} wraps this sequence in a complete program: an appendix (\texttt{RefundSurplus}, \texttt{DepositAsset}) returns unused fees, \texttt{ReportTransactStatus} reports the outcome, and the client refunds the user's escrow if the call fails (Appendix~\ref{app:code} shows the message structure). The endianness and fee-sizing findings (A.5, A.6 in Table~\ref{tab:challenges}) are the two most operationally significant surprises in the XCM integration.
 
@@ -117,9 +117,9 @@ The final step, paying for a CCRMS rights operation with bridged Ether, is imple
 
 \section{Challenges and Solutions}\label{sec:challenges-solutions}
 
-The CCRMS implementation encountered nine technical issues that shaped the final architecture and security posture. Table~\ref{tab:challenges} summarizes each issue, our response, and the key lesson. Appendix~\ref{app:challenges} provides full details.
+The CCRMS implementation encountered ten technical issues that shaped the final architecture and security posture. Table~\ref{tab:challenges} summarizes each issue, our response, and the key lesson. Appendix~\ref{app:challenges} provides full details.
 
-\begin{longtable}{@{}L{0.05\linewidth} L{0.31\linewidth} L{0.27\linewidth} L{0.28\linewidth}@{}}
+\begin{longtable}{@{}L{0.06\linewidth} L{0.30\linewidth} L{0.27\linewidth} L{0.28\linewidth}@{}}
 \caption{Implementation Challenges Summary}\label{tab:challenges}\\
 \toprule
 \textbf{\#} & \textbf{Challenge} & \textbf{Response} & \textbf{Key Lesson} \\
@@ -156,8 +156,10 @@ A.7 & \texttt{xcm\_transfer\_ownership} had no check that caller == \texttt{from
 A.8 & \texttt{MaxChildrenReached} at 50 subscribers per content item & Documented as known limitation; benchmark scripts rotated content items; cap removed in \texttt{2865ed0} & Bounded FRAME collections trade benchmarkability for capacity limits \\
 \addlinespace
 A.9 & ink! development discontinued Jan 2026 & 95\% of logic in pallet; contract layer was non-load-bearing and was removed (\texttt{1ea3f36}) & Minimize dependency on non-essential components for ecosystem resilience \\
+\addlinespace
+A.10 & Ether sent to CCRMS over the local bridge was not delivered (two attempts) & Third relay validator; state service started before finalization; Lodestar single-node mode; delivered on the third attempt & A local bridge depends on start-up order and on every node staying live \\
 \end{longtable}
 
 \section{Summary}\label{sec:chapter-5-summary}
 
-Cross-chain rights operations are delivered via standard XCM instructions with payer--beneficiary decoupling. Payment with bridged Ether passes simulator tests but has not run through the bridge. Nine challenges shaped the final architecture; the two most consequential (the RMRK-to-\texttt{pallet-nfts} pivot and the contract-first-to-pallet-first pivot) are examined in greater detail in Chapter~\ref{chap:discussion}. Full implementation details are provided in Appendix~\ref{app:code}.
+Cross-chain rights operations are delivered via standard XCM instructions with payer--beneficiary decoupling. Payment with bridged Ether passes simulator tests and one live run through the bridge. Ten challenges shaped the final architecture; the two most consequential (the RMRK-to-\texttt{pallet-nfts} pivot and the contract-first-to-pallet-first pivot) are examined in greater detail in Chapter~\ref{chap:discussion}. Full implementation details are provided in Appendix~\ref{app:code}.
