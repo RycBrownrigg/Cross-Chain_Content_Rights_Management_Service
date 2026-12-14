@@ -45,7 +45,7 @@ The technical results address SQ1 (Section~\ref{subsec:latency}), SQ2 (Section~\
 
 \subsection{Throughput}\label{subsec:throughput}
 
-We measured throughput on the final code with an open-loop client: for each offered rate, it submits transactions on a fixed schedule for 60~s, regardless of what the chain is doing, and counts only transactions in finalized blocks. The collator used the single-state transaction pool, and the client re-signed any transaction lost in a discarded block with the same nonce (Finding~F, Table~\ref{tab:security-findings}). We swept \texttt{check\_access}, a read, once and \texttt{purchase\_views}, a payment, twice (Table~\ref{tab:open-loop}). In the committed runs, all 66,000 offered transactions (40,200 reads and 25,800 payments) were finalized; none were lost or rejected.
+We measured throughput on the final code with an open-loop client. For each offered rate, it submits transactions on a fixed schedule for 60~s, regardless of what the chain is doing, and counts only transactions in finalized blocks. The collator used the single-state transaction pool, and the client re-signed any transaction lost in a discarded block with the same nonce (Finding~F, Table~\ref{tab:security-findings}). We swept \texttt{check\_access}, a read, once and \texttt{purchase\_views}, a payment, twice (Table~\ref{tab:open-loop}). In the committed runs, all 66,000 offered transactions (40,200 reads and 25,800 payments) were finalized; none were lost or rejected.
 
 The achieved rate followed the offered rate up to 80 reads and 40 payments per second. Payments peaked at about 100 transactions per second (97.3 and 97.6 at 160 offered), and reads peaked at about 125 (124.5 overall at 240 offered). At these peaks, the limit is block weight: full blocks held 834 \texttt{purchase\_views} and 2,477 \texttt{check\_access}, compared with 835 and 2,477 predicted from the benchmarked weights (Section~\ref{subsec:benchmarks}), at 99.9--100\% of the normal-class \texttt{ref\_time} limit and at most 6.8\% of the proof-size limit. We did not offer 240 payments per second: funding the 1,440 accounts timed out, and blocks were already full at 120 and 160. The figures describe one machine with two relay-chain validators and one collator, not a production parachain.
 
@@ -362,7 +362,7 @@ The economic results address SQ5 using Monte Carlo simulation, the audience-size
 
 \subsection{Monte Carlo Creator Revenue Simulation}\label{subsec:monte-carlo}
 
-The simulation models 1,000 creators across 10,000 iterations under five platform configurations, of which this chapter reports four. Direct-to-fan platforms (Patreon, Substack, Gumroad and similar) are the headline comparator, because they, like CCRMS, sell subscriptions and single items to a creator's own audience. A bridge-based configuration has no published fee source and appears only in Appendix~\ref{app:monte-carlo}. The simulation projects one-year revenue using platform-specific fees, algorithmic discovery, and monthly churn, for the prototype as built: no platform earns resale income, because the prototype pays creators no resale royalty (Appendix~\ref{sec:e-resale-royalties}). It uses a seeded pseudo-random number generator (xoshiro128**, seed~42), so every figure is reproducible to every reported digit (Node.js 22 or later). Full parameters are in Appendix~\ref{app:monte-carlo}; sensitivity analysis in Section~\ref{subsec:sensitivity}.
+The simulation models 1,000 creators across 10,000 iterations under five platform configurations, of which this chapter reports four. Direct-to-fan platforms (Patreon, Substack, Gumroad and similar) are the headline comparator, because they, like CCRMS, sell subscriptions and single items to a creator's own audience. A bridge-based configuration has no published fee source and appears only in Appendix~\ref{app:monte-carlo}. The simulation projects one-year revenue using platform-specific fees, algorithmic discovery, and monthly churn. It models the prototype as built: no platform earns resale income, because the prototype pays creators no resale royalty (Appendix~\ref{sec:e-resale-royalties}). It uses a seeded pseudo-random number generator (xoshiro128**, seed~42), so every figure is reproducible to every reported digit (Node.js 22 or later). Full parameters are in Appendix~\ref{app:monte-carlo}; sensitivity analysis in Section~\ref{subsec:sensitivity}.
 
 \begin{figure}[htbp]
 \vspace{\baselineskip}
@@ -447,7 +447,7 @@ Against direct-to-fan platforms, CCRMS earns 2.4\% less on the mean and more in 
 
 \subsection{Audience Size Dependency}\label{subsec:audience-dependency}
 
-CCRMS's results (Table~\ref{tab:monte-carlo}) depend heavily on \textbf{audience size}. Table~\ref{tab:audience-tiers} breaks them down by tier.
+CCRMS's results (Table~\ref{tab:monte-carlo}) depend heavily on audience size. Table~\ref{tab:audience-tiers} breaks them down by tier.
 
 \begin{longtable}{@{}L{0.11\linewidth} L{0.15\linewidth} R{0.16\linewidth} R{0.16\linewidth} L{0.28\linewidth}@{}}
 \caption{CCRMS Win Rate by Audience Tier}\label{tab:audience-tiers}\\
@@ -578,7 +578,7 @@ CCRMS & 1--5\% & Modeling assumption: protocol or treasury allowance, not a meas
 
 \subsection{Sensitivity Analysis}\label{subsec:sensitivity}
 
-A sensitivity analysis (Appendix~\ref{app:monte-carlo}) finds the advantage over centralized platforms insensitive to content price and strongly sensitive to the audience distribution, the CCRMS fee and the discovery bonus: a median audience of 500 followers, a CCRMS fee above about 12\%, or a discovery bonus 50\% larger than assumed each eliminates it. Against direct-to-fan platforms, CCRMS trails even at a 1\% fee; it leads only when payments are cheap or frequent, because the fixed \$0.30 card fee then weighs most: by 3.8\% with prices up to \$20, and by 10.4\% with one-month subscriptions.
+A sensitivity analysis (Appendix~\ref{app:monte-carlo}) finds the advantage over centralized platforms insensitive to content price but strongly sensitive to three inputs. Any one of these eliminates it: a median audience of 500 followers, a CCRMS fee above about 12\%, or a discovery bonus 50\% larger than assumed. Against direct-to-fan platforms, CCRMS trails even at a 1\% fee. It leads only when payments are cheap or frequent, because the fixed \$0.30 card fee then weighs most: by 3.8\% with prices up to \$20, and by 10.4\% with one-month subscriptions.
 
 \subsection{Tested versus Simulated Audience Sizes}\label{subsec:prototype-bound}
 
@@ -646,7 +646,7 @@ Seven findings (B, E, I, J, K, L, M) have been remediated: B and E in commit \te
 
 \subsection{Test Coverage}\label{subsec:test-coverage}
 
-Our unit test suite covers \textbf{18 of the 20 distinct error variants} defined in \texttt{pallet-\allowbreak content-\allowbreak rights} (90 percent), exceeding the Phase~2 objective of 80 percent. One of these, \texttt{NoViewsRemaining}, is no longer reachable through the public API after the Finding~I fix; it is tested by writing an empty view pack directly to storage. Two variants remain untested: \texttt{ItemIdOverflow} requires exhausting a \texttt{u32} counter under normal extrinsic dispatch, and \texttt{NftOperationFailed} is triggered only by internal \texttt{pallet-nfts} state corruption that the mock runtime does not replicate. The comprehensive error variant table is provided in Appendix~\ref{app:security}.
+Our unit test suite covers 18 of the 20 distinct error variants defined in \texttt{pallet-\allowbreak content-\allowbreak rights} (90 percent), exceeding the Phase~2 objective of 80 percent. One of these, \texttt{NoViewsRemaining}, is no longer reachable through the public API after the Finding~I fix; it is tested by writing an empty view pack directly to storage. Two variants remain untested: \texttt{ItemIdOverflow} requires exhausting a \texttt{u32} counter under normal extrinsic dispatch, and \texttt{NftOperationFailed} is triggered only by internal \texttt{pallet-nfts} state corruption that the mock runtime does not replicate. The comprehensive error variant table is provided in Appendix~\ref{app:security}.
 
 \subsection{Decentralization Assessment (HHI)}\label{subsec:decentralization-hhi}
 

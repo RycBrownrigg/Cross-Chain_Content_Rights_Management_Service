@@ -67,7 +67,7 @@ We make three contributions, described in detail in Section~\ref{sec:summary-of-
 
 \begin{enumerate}
 
-\item \textbf{A feasibility result for a cross-chain unified rights record.} A single FRAME pallet with a priority-ordered access check across three storage maps encodes subscription, pay-per-view, and permanent ownership as native modes of a single record. Other parachains can acquire it via XCM and verify it by storage proof against CCRMS state, with the state proven through the relay chain. This addresses gap G7 (Chapter~\ref{chap:background}).
+\item \textbf{A feasibility result for a cross-chain unified rights record.} Other parachains can acquire a CCRMS rights record via XCM and verify it by storage proof against CCRMS state, proven through the relay chain. Single-chain standards express similar access but not this portability (Section~\ref{subsec:subscription-ppv-purchase}). Within the record, one FRAME pallet with a priority-ordered access check across three storage maps encodes subscription, pay-per-view, and permanent ownership as native modes. This addresses gap G7 (Chapter~\ref{chap:background}).
 
 \item \textbf{Quantified decentralization--latency and revenue trade-offs.} The performance cost of decentralization is measured directly: CCRMS has about 60--75 times lower throughput than a centralized baseline, and an operation takes one or two 6~s blocks rather than under a millisecond. The creator-revenue case is conditional: in simulation, CCRMS out-earns streaming platforms in most scenarios only above about 5,000 followers (Table~\ref{tab:crossover-fine}), and earns 2.4\% less than direct-to-fan platforms.
 
