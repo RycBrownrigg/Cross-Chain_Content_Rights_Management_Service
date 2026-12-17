@@ -313,7 +313,7 @@ We ran the local Snowbridge stack (three parachains, Geth, Lodestar, 16 Gateway 
 10 & CCRMS & \texttt{purchase\_views}: five-view pack bought with that UNIT \\
 \end{longtable}
 
-The run exercised the CCRMS reserve, asset and exchange configuration (Section~\ref{subsec:snowbridge}) on a real bridge message, after xcm-simulator tests; transaction fees were paid in UNIT, and two earlier attempts failed in the local relayer setup (Appendix~\ref{sec:e-bridged-payment}). Integration challenges are in Appendix~\ref{app:challenges}.
+The run exercised the CCRMS reserve, asset and exchange configuration (Section~\ref{subsec:snowbridge}) on a real bridge message, after xcm-simulator tests; transaction fees were paid in UNIT, and two earlier attempts failed because of the local test setup (Appendix~\ref{sec:a-bridge-run}). Integration challenges are in Appendix~\ref{app:challenges}.
 
 \subsection{Comparative Analysis vs.\ Centralized Baseline}\label{subsec:comparative-analysis}
 
@@ -703,7 +703,7 @@ Table~\ref{tab:kpi-results} consolidates the measured outcomes for all 11 KPIs.
 \addlinespace
 10 & Test coverage & $>$80\% & \textbf{90\%} (18/20 error variants) & \textbf{Yes} \\
 \addlinespace
-11 & Decentralization ratio & Documented & \textbf{About 60--75$\times$ lower throughput; qualitatively superior decentralization} & \textbf{Yes} \\
+11 & Decentralization ratio & Documented & \textbf{About 60--75$\times$ lower throughput; about 600-fold lower validator-level HHI} & \textbf{Yes} \\
 \end{longtable}
 
 Eight of eleven KPIs met their Table~\ref{tab:kpi-defs} targets in every measurement. KPIs~2 and~6 were met at the median (KPI~2: below saturation, the median was 5--8~s, with the 95th percentile at about 27~s; KPI~6: one of eight 120~s windows reached exactly 85\%), and KPI~9 was recorded as met only under the interpretation ``no unremediated Critical/High in the author's audit''; there was no third-party review (Section~\ref{subsec:operational-limitations}). The KPI~9 target was originally ``0 Critical / 0 High findings''; it was reworded to ``no unremediated Critical/High findings at submission'' in September~2026, after Findings~B and~J were identified, because the audit's purpose was to find and fix such issues rather than to certify their absence.

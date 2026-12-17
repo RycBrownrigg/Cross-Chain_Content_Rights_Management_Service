@@ -56,12 +56,12 @@ Six principal findings emerge from the work:
 \item \textbf{The economic advantage is conditional on discovery.} CCRMS earns creators more than a platform only when that platform's discovery adds less audience than the lower CCRMS fees are worth: about 16.5\% against direct-to-fan platforms and about 55\% against streaming platforms, whatever the creator's size. Published evidence brackets both break-even points, so neither comparison has a clear winner. Against direct-to-fan platforms CCRMS leads where payments are cheap, the pay-per-view case it was designed for. The result characterizes the design rather than the prototype, which has not been tested at large audience sizes (Section~\ref{sec:limitations}).
 \item \textbf{Cross-chain operations are operationally feasible but latency-bound.} Standard XCM instructions are sufficient for issuance-style rights operations on the local HRMP. The destination-chain inclusion delay was measured on a local single-collator testnet with asynchronous backing enabled and one core per parachain; this describes that environment, not a fundamental limit. Ethereum interoperability was shown only locally: one live run carried Ether through the bridge to pay for a CCRMS rights purchase.
 \item \textbf{Standards reimplementation is sometimes preferable to standards adoption} when the reference implementation is unmaintained; the RMRK 2.0 pivot exemplifies this.
-\item \textbf{Forward compatibility is a defensive engineering goal.} Configuring the runtime to accept Ethereum-originated XCM messages at minimal additional cost in Phase~4 completed the Snowbridge integration configuration; the gindex and \texttt{forkVersions} debugging findings (Appendix~\ref{app:challenges}) are a useful engineering result, and paying with bridged Ether passes simulator tests and one live run through the bridge.
+\item \textbf{Forward compatibility is a defensive engineering goal.} Configuring the runtime to accept Ethereum-originated XCM messages added little cost; the gindex and \texttt{forkVersions} debugging findings (Appendix~\ref{app:challenges}) are a useful engineering result, and paying with bridged Ether passes simulator tests and one live run through the bridge.
 \end{enumerate}
 
 \section{Future Work}\label{sec:future-work}
 
-11 threads of future work emerged from the research. Appendix~\ref{app:future-work} provides full descriptions. A cross-chain secondary market is out of scope in the current prototype; Appendix~\ref{sec:e-delegation} describes origin aliasing and delegation, which would extend \texttt{xcm\_transfer\_ownership} beyond owner-signed transfers.
+Eleven threads of future work emerged from the research. Appendix~\ref{app:future-work} provides full descriptions. A cross-chain secondary market is out of scope in the current prototype; Appendix~\ref{sec:e-delegation} describes origin aliasing and delegation, which would extend \texttt{xcm\_transfer\_ownership} beyond owner-signed transfers.
 
 \begin{longtable}{@{}L{0.06\linewidth} L{0.26\linewidth} L{0.14\linewidth} L{0.45\linewidth}@{}}
 \caption{Future Work Summary}\label{tab:future-work}\\
@@ -103,7 +103,7 @@ E.9 & Monte Carlo extensions & Medium-term & Measure how much audience platform 
 \addlinespace
 E.10 & Formal verification & Long-term & Apply Isabelle/HOL techniques to authorization model, royalty algorithm, cross-chain pattern \\
 \addlinespace
-E.11 & JAM transition & Long-term & Migrate to JAM (no mainnet date announced as of mid-2026; multi-client implementations completing early milestones); no rebuild required \\
+E.11 & JAM transition & Long-term & Migrate to JAM (no mainnet date announced as of September 2026; multi-client implementations completing early milestones); no rebuild required \\
 \end{longtable}
 
 \section{Closing Reflection}\label{sec:closing-reflection}

@@ -6,7 +6,7 @@
 %% Presents the research methodology and the resulting system design.
 %% Section 4.1 covers design science research framing, iterative
 %% prototyping, data collection, and evaluation philosophy; Section 4.2
-%% covers the conceptual system design (unified rights token, three
+%% covers the conceptual system design (unified rights record, three
 %% monetization models, NFT nesting, cross-chain model, pallet-first
 %% architecture, layered architecture).
 %%
@@ -44,7 +44,7 @@ DSR is particularly appropriate here because it treats both the artifact and the
 
 \subsection{Iterative Prototyping}\label{subsec:iterative-prototyping}
 
-Within the DSR framework, the development process follows an \emph{iterative prototyping} model (build, test, measure, refine). We chose iteration deliberately: the Polkadot SDK monorepo releases stable versions approximately quarterly, making a waterfall approach prone to conclusions based on an outdated toolchain. The architectural intricacies of a cross-chain system mean certain design decisions can be assessed thoroughly only once the system is operational. In practice, this iterative methodology led to four design iterations during Phase~4 (Section~\ref{subsec:methodology-pivots}). We executed the work across six four-week phases (Appendix~\ref{app:work-plan}); references to ``Phase~N'' throughout the dissertation denote work produced in that phase.
+Within the DSR framework, the development process follows an \emph{iterative prototyping} model (build, test, measure, refine). We chose iteration deliberately: the Polkadot SDK monorepo releases stable versions approximately quarterly, making a waterfall approach prone to conclusions based on an outdated toolchain. The architectural intricacies of a cross-chain system mean certain design decisions can be assessed thoroughly only once the system is operational. In practice, this iterative methodology led to four design iterations during Phase~4 (Section~\ref{subsec:methodology-pivots}). We executed the work in six phases over 24 weeks (Appendix~\ref{app:work-plan}); references to ``Phase~N'' throughout the dissertation denote work produced in that phase.
 
 \subsection{Data Collection Methods}\label{subsec:data-collection}
 
@@ -138,7 +138,7 @@ A single content item can offer all three models concurrently, each with indepen
 
 \subsection{NFT-Based Rights Tokenization}\label{subsec:nft-tokenization}
 
-NFT-based tokenization provides the technical foundation for SQ3: standard \texttt{pallet-nfts} primitives can encode RMRK 2.0 composability semantics for a unified token without relying on unmaintained pallets.
+NFT-based tokenization provides the technical foundation for SQ3: standard \texttt{pallet-nfts} primitives can encode RMRK 2.0 composability semantics for a unified record without relying on unmaintained pallets.
 
 CCRMS encodes content rights as non-fungible tokens using a parent--child nesting model built on \texttt{pallet-nfts}. The decision to use NFTs rather than a bespoke storage configuration was motivated by their widespread acceptance as a standard, compatibility with existing digital wallets, and the clear separation of the content item's identity (the parent) from user-specific rights derived from it (the children). The storage maps are authoritative; child NFTs are non-transferable receipts, and ownership moves only through \texttt{transfer\_ownership}.
 The conceptual model: each content registration is an NFT collection comprising one parent Content NFT and zero or more child rights NFTs, each tagged with a \texttt{rights\_type} attribute (Subscription, PPV, or Ownership) and owned by the respective user. The parent--child structure serves three purposes: establishing identity, tokenizing individual rights, and enabling on-chain auditability of the rights-to-content relationship.
