@@ -199,7 +199,7 @@ Comparative & \texttt{centralized-drm-}\allowbreak\texttt{benchmark/} & Same six
 Earlier (Appendix~\ref{app:earlier-measurements}) & \texttt{local-throughput}, \texttt{stress-test}, \texttt{xcm-latency}, \texttt{block-utilization} & Closed-loop batch, stress, first XCM and block-weight measurements (March--September 2026) \\
 \end{longtable}
 
-A separate Monte Carlo simulation (\texttt{monte-carlo-revenue.mjs}) models 1,000 creators over 10,000 iterations across five platform configurations (direct-to-fan 8--18\% fees, centralized 30--45\%, Web3 marketplace 0--2.5\%, CCRMS 1--5\%, and an illustrative bridge-based configuration with an assumed 8--15\%, reported only in Appendix~\ref{app:monte-carlo}), incorporating algorithmic discovery and monthly churn. This simulation provides the primary evidence for research question SQ5. We document the methodology in \texttt{scripts/perf/results/monte-carlo-findings.md}.
+A separate Monte Carlo simulation (\texttt{monte-carlo-revenue.mjs}) models 1,000 creators over 10,000 iterations across five platform configurations (direct-to-fan 8--18\% fees, centralized 30--45\%, Web3 marketplace 0--2.5\%, CCRMS 1--5\%, and an illustrative bridge-based configuration with an assumed 8--15\%, reported only in Appendix~\ref{app:monte-carlo}), incorporating platform discovery as an audience multiplier and voluntary and involuntary monthly churn. This simulation provides the primary evidence for research question SQ5. We document the methodology in \texttt{scripts/perf/results/monte-carlo-findings.md}.
 
 All scripts are reproducible: each is an independent Node.js program with explicit parameters and deterministic output paths, and each is archived as timestamped JSON in \texttt{scripts/perf/results/}.
 
