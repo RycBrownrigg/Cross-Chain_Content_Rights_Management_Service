@@ -10,7 +10,7 @@
 %% architectural decisions in light of ecosystem events during the
 %% implementation window, situates the work in context, acknowledges
 %% eight principal limitations, draws implications for four stakeholder
-%% groups (designers, creators, regulators, researchers), and offers a
+%% groups (designers, creators, researchers), and offers a
 %% critical self-reflection.
 %%
 %% Sections:
@@ -91,7 +91,7 @@ The unified rights record and the payer--beneficiary pattern also held: the form
 
 \section{The Work in Context}\label{sec:work-in-context}
 
-The Polkadot ecosystem evolved during implementation. Polkadot~2.0 features reached production by late 2025. The prototype already used asynchronous backing; elastic scaling, the main remaining throughput lever, was not exercised, so our figures are local-testnet measurements rather than forecasts of production performance. Snowbridge V2 launched after our V1-based integration, which we have not retested. DATA Foundation (formerly Story Protocol, rebranded June~2026 to focus on AI training-data provenance) strengthens the case that the cross-chain creator-rights niche remains unserved; comparisons with the Programmable IP License remain relevant. EU regulation (AI Act, MiCA) drives demand for cryptographic provenance; MiCA's treatment of subscription tokens remains legally unclear. Recent cross-chain surveys \citep{dengEtAl2025, liEtAl2025a} and formal bridge verification \citep{maricEtAl2025} provide context but do not change the conclusions.
+The Polkadot ecosystem evolved during implementation. Polkadot~2.0 features reached production by late 2025. The prototype already used asynchronous backing; elastic scaling, the main remaining throughput lever, was not exercised, so our figures are local-testnet measurements rather than forecasts of production performance. Snowbridge V2 launched after our V1-based integration, which we have not retested. DATA Foundation (formerly Story Protocol, rebranded June~2026 to focus on AI training-data provenance) strengthens the case that the cross-chain creator-rights niche remains unserved; comparisons with the Programmable IP License remain relevant. EU regulation (AI Act, MiCA) may increase demand for cryptographic provenance, and MiCA's treatment of subscription tokens remains legally unclear \citep{esma2025, guadamuz2025}. Recent cross-chain surveys \citep{dengEtAl2025, liEtAl2025a} and formal bridge verification \citep{maricEtAl2025} provide context but do not change the conclusions.
 
 \section{Limitations}\label{sec:limitations}
 
@@ -110,15 +110,13 @@ The CCRMS prototype has eight principal limitations:
 
 \section{Implications}\label{sec:implications}
 
-The findings extend beyond the immediate prototype in four directions.
+The findings extend beyond the immediate prototype in three directions.
 
 \textbf{For platform designers,} the overarching lesson is that architectural choices that minimize reliance on any single non-essential component pay dividends during ecosystem-level changes. Two corollaries: cross-chain extrinsics that accept identity parameters require explicit authorization audits (Finding~B), and reimplementing an unmaintained standard is preferable to depending on it (the RMRK 2.0 pivot).
 
 \textbf{For creators,} the Monte Carlo simulation suggests that the question ``Is a decentralized platform actually better for me?'' has a conditional answer: not on revenue alone. A creator earns more on CCRMS only if the alternative's discovery adds less audience than the lower CCRMS fees are worth, whatever the creator's size. Platforms with strong discovery, such as streaming services and Substack, are therefore likely to pay more. Against direct-to-fan platforms with little discovery the difference is small, so the case for CCRMS rests on what those platforms lack: cheap pay-per-view, one record for all three modes, and rights portable across chains.
 
-\textbf{For regulators,} on-chain rights management systems should be treated as compliance infrastructure for emerging copyright and AI training regimes rather than as alternative payment platforms. Regulatory clarity on MiCA's classification of subscription tokens with fungible characteristics would be beneficial, as the current ambiguity poses risks for would-be EU deployers.
-
-\textbf{For the research community,} the prototype, implementation specifications, and Monte Carlo simulation are intended to support follow-up research. The methodological contribution is a worked example of a DSR for multi-component blockchain prototyping. The empirical contribution is the discovery break-even, which future research could test by measuring how much audience platform discovery creates, using real-world migration data or models that incorporate creator psychology and switching costs.
+\textbf{For the research community,} the prototype, implementation specifications, and Monte Carlo simulation are intended to support follow-up research. The empirical contribution is the discovery break-even, which future research could test by measuring how much audience platform discovery creates, using real-world migration data or models that incorporate creator psychology and switching costs.
 
 \section{Critical Self-Reflection}\label{sec:self-reflection}
 

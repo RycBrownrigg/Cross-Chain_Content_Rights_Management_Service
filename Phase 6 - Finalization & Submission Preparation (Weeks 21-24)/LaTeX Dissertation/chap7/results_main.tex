@@ -653,11 +653,11 @@ Polkadot's HHI of $\sim$16.7 (as of September 2026, with $\sim$600 validators) i
 
 The HHI in Table~\ref{tab:hhi} counts validators, not the entities that control them. Several operators run multiple Polkadot validators, so the entity-level HHI is higher than 16.7 and the Nakamoto coefficient is lower; we did not compute them. By contrast, the Ethereum row reflects concentration among staking providers, so the rows are not strictly comparable. The conclusion is nonetheless robust: for $N$ equal-sized entities, the HHI is $10{,}000/N$, so Polkadot's validators would need to be controlled by fewer than seven equal entities to reach the 1,500 threshold.
 
-Table~\ref{tab:hhi} should be read as a statement about safety under a production parachain, not about the test network. The relay-chain HHI indicates who secures the CCRMS state once a block is included. The evaluated prototype's liveness is limited to a single collator (Nakamoto coefficient of 1 for block production). A deployed CCRMS would inherit Polkadot's validator set for safety and would still need a collator set (or an equivalent coretime) for liveness. The 600-fold validator-level HHI contrast with centralized DRM is therefore a property of the intended hosting environment, not of the Zombienet used in Chapter~\ref{chap:results}.
+Table~\ref{tab:hhi} should be read as a statement about safety under a production parachain, not about the test network. The relay-chain HHI indicates who secures the CCRMS state once a block is included. The evaluated prototype's liveness is limited to a single collator (Nakamoto coefficient of 1 for block production). A deployed CCRMS would inherit Polkadot's validator set for safety and would still need a collator set (or an equivalent coretime) for liveness. The 600-fold validator-level HHI contrast with centralized DRM is therefore a property of the intended hosting environment, not of the Zombienet test network.
 
 \subsection{Static Analysis and Dependency Audit}\label{subsec:static-analysis}
 
-\texttt{cargo clippy} reported zero warnings. \texttt{cargo audit} reported 8 advisories in transitive SDK dependencies; none affect pallet code, and all are mitigated by the sandboxed WASM runtime architecture (full list in Appendix~\ref{app:security}).
+\texttt{cargo clippy} reported zero warnings. \texttt{cargo audit} reported 8 advisories in transitive SDK dependencies; none affect pallet code, and the runtime executes in a sandboxed WASM environment (full list in Appendix~\ref{app:security}).
 
 \section{Summary}\label{sec:chapter-7-summary}
 

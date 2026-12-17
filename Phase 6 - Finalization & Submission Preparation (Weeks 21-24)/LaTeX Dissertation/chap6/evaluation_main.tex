@@ -62,7 +62,7 @@ SQ1 (XCM cross-chain rights operations and finality) & XCM latency benchmark, en
 \addlinespace
 SQ2 (Latency vs decentralization trade-offs) & Throughput and latency benchmark, HHI calculation & Comparative analysis vs centralized \\
 \addlinespace
-SQ3 (Unified rights token with royalty distribution) & Unit tests, royalty propagation tests, comparative benchmark & Monte Carlo creator revenue simulation \\
+SQ3 (Unified rights record with royalty distribution) & Unit tests, royalty propagation tests, comparative benchmark & Monte Carlo creator revenue simulation \\
 \addlinespace
 SQ4 (Security and authorization) & Security audit, authorization unit tests & Reliability test \\
 \addlinespace
@@ -349,7 +349,7 @@ We did not re-run every benchmark after every fix. We measured throughput, laten
 
 \textbf{Construct validity.} We measured throughput with an open-loop client up to saturation on a single machine; this reflects the capacity of this test network, not a production parachain (Section~\ref{subsec:throughput}), and is insufficient to assess user-perceived performance, which also depends on wallet user experience, mempool latency, and RPC responsiveness. The 90\% net chain growth applies to a single collator on a single machine and says nothing about availability with multiple collators. The Monte Carlo simulation estimates expected revenue using a probabilistic model; Appendix~\ref{app:monte-carlo} documents the sources of input parameters and assumptions.
 
-\textbf{Threats to validity.} (a)~\textbf{Selection bias:} the eight test scenarios may not capture production conditions, such as high subscriber concurrency on a single content item, large multi-collator topologies, or extended multi-month uptime. (b)~\textbf{Measurement instrument bias:} any bug in \texttt{@polkadot/api} or \texttt{system.blockWeight} would propagate into our results; although the library is widely used, it is not bug-free. (c)~\textbf{Confirmation bias:} the author designed, implemented, and evaluated the system; we mitigate this risk by using externally referenced KPI targets and disclosing all scripts and raw results. (d)~\textbf{Single-author validation:} no external code review, third-party security audit, or benchmark validation has been conducted; we recognize this as a significant limitation and intend to address it in future work (Appendix~\ref{app:future-work}, E.1).
+\textbf{Threats to validity.} (a)~\textbf{Selection bias:} the eight test scenarios may not capture production conditions, such as high subscriber concurrency on a single content item, large multi-collator topologies, or extended multi-month uptime. (b)~\textbf{Measurement instrument bias:} any bug in \texttt{@polkadot/api} or \texttt{system.blockWeight} would propagate into our results; although the library is widely used, it is not bug-free. (c)~\textbf{Confirmation bias:} the author designed, implemented, and evaluated the system; we mitigate this risk by setting KPI targets before measurement and disclosing all scripts and raw results. (d)~\textbf{Single-author validation:} no external code review, third-party security audit, or benchmark validation has been conducted; we recognize this as a significant limitation and intend to address it in future work (Appendix~\ref{app:future-work}, E.1).
 
 \section{Summary}\label{sec:chapter-6-summary}
 
